@@ -1,0 +1,117 @@
+//********************************************************************
+//*                    EEE2046F C template                           *
+
+//*==================================================================*
+//* DESCRIPTION:                                                     *
+//* display a pattern of LEDS                                        *
+//********************************************************************
+// INCLUDE FILES
+//====================================================================
+#include "stm32f0xx.h"
+#include <lcd_stm32f0.c>
+//====================================================================
+// GLOBAL CONSTANTS
+//====================================================================
+#define pattern0 0b11000011
+#define pattern1 0b00011000
+#define pattern2 0b00100100
+#define pattern3 0b01000010
+#define pattern4 0b10000001
+
+#define SW0 (GPIOA -> IDR & GPIO_IDR_0)
+//====================================================================
+// GLOBAL VARIABLES
+//====================================================================
+uint8_t current_pattern;
+
+//====================================================================
+// FUNCTION DECLARATIONS
+//====================================================================
+void display_studentNum();
+void init_GPIO(void);
+void delay_60ms(void);
+//====================================================================
+// MAIN FUNCTION
+//====================================================================
+int main (void)
+{
+    display_studentNum();
+    init_GPIO();
+    
+    while (1) {
+        
+        if (SW0 == 0) {
+            delay_60ms(); 
+
+            //while(SW0 == 0);
+            //delay_60ms();
+            
+            while(1){
+                delay_60ms();
+                // Moving to the next pattern
+                current_pattern++;
+
+            //restarting the loop everytime
+            if (current_pattern > 4) {
+                current_pattern = 1;
+            }
+
+            // choosing which pattern to display
+            if (current_pattern == 1) {
+                GPIOB->ODR = pattern1;
+            }
+            else if (current_pattern == 2) {
+                GPIOB->ODR = pattern2;
+            }
+            else if (current_pattern == 3) {
+                GPIOB->ODR = pattern3;
+            }
+            else if (current_pattern == 4) {
+                GPIOB->ODR = pattern4;
+            }
+            }
+
+        }
+    }
+}
+							
+
+//====================================================================
+// FUNCTION DEFINITIONS
+//====================================================================
+void display_studentNum(){
+    init_LCD();
+    lcd_command(CLEAR);
+    lcd_putstring("DSLLIA002");
+}
+
+void init_GPIO(void){
+
+    // enabling the clock something
+    RCC->AHBENR |= RCC_AHBENR_GPIOBEN;
+    // enable when PA is pressed
+    RCC->AHBENR |= RCC_AHBENR_GPIOAEN;
+
+    // enable the pull-up resister for PAO
+    GPIOA->PUPDR |= GPIO_PUPDR_PUPDR0_0;
+
+    // configure PA0 to input
+    GPIOA -> MODER &= ~GPIO_MODER_MODER0;
+
+    // configure PB0-PB7 to output
+    GPIOB->MODER |= 0b0101010101010101;
+
+    GPIOB-> ODR =  pattern0; 
+
+    current_pattern = 0;
+}
+
+void delay_60ms(void){
+
+    volatile uint32_t counter;
+
+    for(counter = 1; counter < 800000; counter++);
+}
+//********************************************************************
+// END OF PROGRAM
+//********************************************************************

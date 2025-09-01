@@ -1,0 +1,164 @@
+// ********************************************************************
+// * EEE2046F - Requirement 3: Simultaneous Dual LED Animation        *
+// ********************************************************************
+
+#include "stm32f0xx.h"
+#include <lcd_stm32f0.c>
+
+// === FUNCTION DECLARATIONS ===
+void init_GPIO(void);
+void init_TIM2(void);
+void init_TIM14(void);
+void display_student_number(void);
+void delay_ms(uint32_t ms);
+uint8_t is_SW0_pressed(void);
+uint8_t is_SW2_pressed(void);
+uint8_t freeze_condition(void);
+void cycle_led_patterns(void);
+void dual_led_animation(void);
+
+// === GLOBALS ===
+uint8_t patterns[6] = {
+    (1<<3) | (1<<4),   // Step 1
+    (1<<2) | (1<<5),   // Step 2
+    (1<<1) | (1<<6),   // Step 3
+    (1<<0) | (1<<7),   // Step 4
+    (1<<1) | (1<<6),   // Step 5
+    (1<<2) | (1<<5)    // Step 6
+};
+
+uint8_t pattern_index_D03 = 0;
+uint8_t pattern_index_D47 = 0;
+
+// Timer flags
+volatile uint8_t tim2_flag = 0;
+volatile uint8_t tim14_flag = 0;
+
+// === MAIN FUNCTION ===
+int main(void) {
+    init_GPIO();
+    init_LCD();
+    init_TIM2();
+    init_TIM14();
+    display_student_number();
+    
+    // Set initial LED pattern (0xC3)
+    GPIOB->ODR = (GPIOB->ODR & 0xFF00) | 0xC3;
+
+    while (1) {
+        if (is_SW0_pressed()) {
+            while(1){
+            cycle_led_patterns();}
+        }
+
+        if (is_SW2_pressed()) {
+            while(1){
+            dual_led_animation();}
+        }
+    }
+}
+
+// === FUNCTION DEFINITIONS ===
+
+void init_GPIO(void) {
+    RCC->AHBENR |= RCC_AHBENR_GPIOAEN | RCC_AHBENR_GPIOBEN;
+    
+    // PB0–PB7 as output
+    GPIOB->MODER &= ~(0xFFFF);
+    GPIOB->MODER |=  (0x5555);
+    
+    // PA0–PA3 as input with pull-ups
+    GPIOA->MODER &= ~(0xFF);
+    GPIOA->PUPDR &= ~(0xFF);
+    GPIOA->PUPDR |= (0x55);
+}
+
+void init_TIM2(void) {
+    RCC->APB1ENR |= RCC_APB1ENR_TIM2EN;
+    TIM2->PSC = 48000-1;    // Prescaler: 48MHz/48000 = 1kHz (1ms per tick)
+    TIM2->ARR = 1000-1;     // 1000 ticks = 1 second
+    TIM2->DIER |= TIM_DIER_UIE;
+    TIM2->CR1 |= TIM_CR1_CEN;
+    NVIC_EnableIRQ(TIM2_IRQn);
+}
+
+void init_TIM14(void) {
+    RCC->APB1ENR |= RCC_APB1ENR_TIM14EN;
+    TIM14->PSC = 48000-1;
+    TIM14->ARR = 750-1;     // 750 ticks = 0.75 second
+    TIM14->DIER |= TIM_DIER_UIE;
+    TIM14->CR1 |= TIM_CR1_CEN;
+    NVIC_EnableIRQ(TIM14_IRQn);
+}
+
+void display_student_number(void) {
+    lcd_command(CLEAR);
+
+    lcd_putstring("PSWKAM001"); // Replace with your student number
+}
+
+void delay_ms(uint32_t ms) {
+    for (volatile uint32_t i = 0; i < ms * 800; i++);
+}
+
+uint8_t is_SW0_pressed(void) {
+    return ((GPIOA->IDR & GPIO_IDR_0) == 0);
+}
+
+uint8_t is_SW2_pressed(void) {
+    return ((GPIOA->IDR & GPIO_IDR_2) == 0);
+}
+
+uint8_t freeze_condition(void) {
+    return ((GPIOA->IDR & GPIO_IDR_1) == 0) && ((GPIOA->IDR & GPIO_IDR_3) == 0);
+}
+
+// Simple SW0 LED cycle
+void cycle_led_patterns(void) {
+    if (!freeze_condition()) { // Only change if not frozen
+        GPIOB->ODR = (GPIOB->ODR & 0xFF00) | patterns[pattern_index_D03];
+        delay_ms(1000); // 1s
+        pattern_index_D03 = (pattern_index_D03 + 1) % 6;
+    }
+}
+
+
+// Dual animation (D0–D3 and D4–D7 simultaneously)
+void dual_led_animation(void) {
+    while (is_SW2_pressed()) {
+        if (!freeze_condition()) {  // Only update if NOT frozen
+            if (tim14_flag) {
+                // Animate D0–D3
+                GPIOB->ODR &= ~(0x0F); // Clear PB0–PB3
+                GPIOB->ODR |= (patterns[pattern_index_D03] & 0x0F);
+                pattern_index_D03 = (pattern_index_D03 + 1) % 6;
+                tim14_flag = 0;
+            }
+
+            if (tim2_flag) {
+                // Animate D4–D7
+                GPIOB->ODR &= ~(0xF0); // Clear PB4–PB7
+                GPIOB->ODR |= (patterns[pattern_index_D47] & 0xF0);
+                pattern_index_D47 = (pattern_index_D47 + 1) % 6;
+                tim2_flag = 0;
+            }
+        }
+        // If frozen, simply wait without updating patterns
+    }
+}
+
+
+// === INTERRUPT HANDLERS ===
+void TIM2_IRQHandler(void) {
+    if (TIM2->SR & TIM_SR_UIF) {
+        TIM2->SR &= ~TIM_SR_UIF;
+        tim2_flag = 1;
+    }
+}
+
+void TIM14_IRQHandler(void) {
+    if (TIM14->SR & TIM_SR_UIF) {
+        TIM14->SR &= ~TIM_SR_UIF;
+        tim14_flag = 1;
+    }
+}

@@ -1,0 +1,84 @@
+
+#include "stm32f0xx.h"
+#include <lcd_stm32f0.c>
+
+
+void init_GPIO(void);
+void delay_ms(uint32_t ms);
+void show_next_letter();
+
+
+char name[] = "Nikita Martin";
+int letter_index = 0;
+
+
+int main(void)
+{
+    init_LCD();
+    lcd_command(CLEAR);
+    lcd_putstring("Press btn...");
+
+    init_GPIO();
+
+    while (1) {
+        
+        if ((GPIOA->IDR & GPIO_IDR_0) == 0) {
+            delay_ms(200); // debounce
+            while ((GPIOA->IDR & GPIO_IDR_0) == 0); // wait for release
+            delay_ms(20); // debounce
+            show_next_letter();
+        }
+    }
+}						
+
+
+void init_GPIO(void) {
+    RCC->AHBENR |= RCC_AHBENR_GPIOAEN | RCC_AHBENR_GPIOBEN;
+
+   
+    GPIOA->MODER &= ~GPIO_MODER_MODER0;
+    GPIOA->PUPDR &= ~GPIO_PUPDR_PUPDR0;
+    GPIOA->PUPDR |= GPIO_PUPDR_PUPDR0_0;
+
+    
+    for (int i = 0; i <= 8; i++) {
+        GPIOB->MODER &= ~(0x3 << (i * 2));
+        GPIOB->MODER |= (0x1 << (i * 2));
+    }
+}
+
+void delay_ms(uint32_t ms) {
+    SysTick->LOAD = 8000 - 1;
+    SysTick->VAL = 0;
+    SysTick->CTRL = SysTick_CTRL_CLKSOURCE_Msk | SysTick_CTRL_ENABLE_Msk;
+
+    for (uint32_t i = 0; i < ms; i++) {
+        while ((SysTick->CTRL & SysTick_CTRL_COUNTFLAG_Msk) == 0);
+    }
+
+    SysTick->CTRL = 0;
+}
+
+void show_next_letter() {
+    
+    if (letter_index == 0) {
+        lcd_command(CLEAR);
+    }
+
+   
+    if (letter_index < sizeof(name) - 1) {
+        lcd_putchar(name[letter_index]);
+        letter_index++;
+    }
+
+   
+    if (letter_index == sizeof(name) - 1) {
+        lcd_command(CLEAR);
+        lcd_putstring("DONE!!!");
+
+        for (int i = 0; i <= 8; i++) {
+            GPIOB->BSRR = (1 << i); 
+            delay_ms(100);          
+        }
+    }
+}

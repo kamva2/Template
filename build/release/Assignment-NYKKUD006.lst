@@ -1,0 +1,666 @@
+ARM GAS  C:\Users\Kamva\AppData\Local\Temp\ccEgAoDs.s 			page 1
+
+
+   1              		.cpu cortex-m0
+   2              		.arch armv6s-m
+   3              		.fpu softvfp
+   4              		.eabi_attribute 20, 1
+   5              		.eabi_attribute 21, 1
+   6              		.eabi_attribute 23, 3
+   7              		.eabi_attribute 24, 1
+   8              		.eabi_attribute 25, 1
+   9              		.eabi_attribute 26, 1
+  10              		.eabi_attribute 30, 1
+  11              		.eabi_attribute 34, 0
+  12              		.eabi_attribute 18, 4
+  13              		.file	"Assignment-NYKKUD006.c"
+  14              		.text
+  15              		.section	.text.initTIM14,"ax",%progbits
+  16              		.align	1
+  17              		.global	initTIM14
+  18              		.syntax unified
+  19              		.code	16
+  20              		.thumb_func
+  22              	initTIM14:
+  23              		@ args = 0, pretend = 0, frame = 0
+  24              		@ frame_needed = 0, uses_anonymous_args = 0
+  25              		@ link register save eliminated.
+  26 0000 0A4A     		ldr	r2, .L2
+  27 0002 D169     		ldr	r1, [r2, #28]
+  28 0004 8023     		movs	r3, #128
+  29 0006 5B00     		lsls	r3, r3, #1
+  30 0008 0B43     		orrs	r3, r1
+  31 000a D361     		str	r3, [r2, #28]
+  32 000c 084B     		ldr	r3, .L2+4
+  33 000e 0121     		movs	r1, #1
+  34 0010 9962     		str	r1, [r3, #40]
+  35 0012 084A     		ldr	r2, .L2+8
+  36 0014 DA62     		str	r2, [r3, #44]
+  37 0016 DA68     		ldr	r2, [r3, #12]
+  38 0018 0A43     		orrs	r2, r1
+  39 001a DA60     		str	r2, [r3, #12]
+  40 001c 1A68     		ldr	r2, [r3]
+  41 001e 8A43     		bics	r2, r1
+  42 0020 1A60     		str	r2, [r3]
+  43 0022 054B     		ldr	r3, .L2+12
+  44 0024 8022     		movs	r2, #128
+  45 0026 1203     		lsls	r2, r2, #12
+  46 0028 1A60     		str	r2, [r3]
+  47              		@ sp needed
+  48 002a 7047     		bx	lr
+  49              	.L3:
+  50              		.align	2
+  51              	.L2:
+  52 002c 00100240 		.word	1073876992
+  53 0030 00200040 		.word	1073750016
+  54 0034 3F9C0000 		.word	39999
+  55 0038 00E100E0 		.word	-536813312
+  57              		.section	.text.initGPIO,"ax",%progbits
+  58              		.align	1
+  59              		.global	initGPIO
+ARM GAS  C:\Users\Kamva\AppData\Local\Temp\ccEgAoDs.s 			page 2
+
+
+  60              		.syntax unified
+  61              		.code	16
+  62              		.thumb_func
+  64              	initGPIO:
+  65              		@ args = 0, pretend = 0, frame = 0
+  66              		@ frame_needed = 0, uses_anonymous_args = 0
+  67              		@ link register save eliminated.
+  68 0000 0A4A     		ldr	r2, .L5
+  69 0002 5169     		ldr	r1, [r2, #20]
+  70 0004 C023     		movs	r3, #192
+  71 0006 DB02     		lsls	r3, r3, #11
+  72 0008 0B43     		orrs	r3, r1
+  73 000a 5361     		str	r3, [r2, #20]
+  74 000c 9023     		movs	r3, #144
+  75 000e DB05     		lsls	r3, r3, #23
+  76 0010 1A68     		ldr	r2, [r3]
+  77 0012 FF21     		movs	r1, #255
+  78 0014 8A43     		bics	r2, r1
+  79 0016 1A60     		str	r2, [r3]
+  80 0018 DA68     		ldr	r2, [r3, #12]
+  81 001a AA39     		subs	r1, r1, #170
+  82 001c 0A43     		orrs	r2, r1
+  83 001e DA60     		str	r2, [r3, #12]
+  84 0020 034A     		ldr	r2, .L5+4
+  85 0022 1368     		ldr	r3, [r2]
+  86 0024 0B43     		orrs	r3, r1
+  87 0026 1360     		str	r3, [r2]
+  88              		@ sp needed
+  89 0028 7047     		bx	lr
+  90              	.L6:
+  91 002a C046     		.align	2
+  92              	.L5:
+  93 002c 00100240 		.word	1073876992
+  94 0030 00040048 		.word	1207960576
+  96              		.section	.text.TIM14_IRQHandler,"ax",%progbits
+  97              		.align	1
+  98              		.global	TIM14_IRQHandler
+  99              		.syntax unified
+ 100              		.code	16
+ 101              		.thumb_func
+ 103              	TIM14_IRQHandler:
+ 104              		@ args = 0, pretend = 0, frame = 0
+ 105              		@ frame_needed = 0, uses_anonymous_args = 0
+ 106              		@ link register save eliminated.
+ 107 0000 174B     		ldr	r3, .L10
+ 108 0002 1B69     		ldr	r3, [r3, #16]
+ 109 0004 DB07     		lsls	r3, r3, #31
+ 110 0006 29D5     		bpl	.L7
+ 111 0008 154A     		ldr	r2, .L10
+ 112 000a 1369     		ldr	r3, [r2, #16]
+ 113 000c 0121     		movs	r1, #1
+ 114 000e 8B43     		bics	r3, r1
+ 115 0010 1361     		str	r3, [r2, #16]
+ 116 0012 144B     		ldr	r3, .L10+4
+ 117 0014 1B78     		ldrb	r3, [r3]
+ 118 0016 002B     		cmp	r3, #0
+ 119 0018 20D0     		beq	.L7
+ARM GAS  C:\Users\Kamva\AppData\Local\Temp\ccEgAoDs.s 			page 3
+
+
+ 120 001a 134B     		ldr	r3, .L10+8
+ 121 001c 1B78     		ldrb	r3, [r3]
+ 122 001e 002B     		cmp	r3, #0
+ 123 0020 1CD1     		bne	.L7
+ 124 0022 124A     		ldr	r2, .L10+12
+ 125 0024 1378     		ldrb	r3, [r2]
+ 126 0026 0133     		adds	r3, r3, #1
+ 127 0028 DBB2     		uxtb	r3, r3
+ 128 002a 1370     		strb	r3, [r2]
+ 129 002c 1378     		ldrb	r3, [r2]
+ 130 002e DBB2     		uxtb	r3, r3
+ 131 0030 632B     		cmp	r3, #99
+ 132 0032 13D9     		bls	.L7
+ 133 0034 1300     		movs	r3, r2
+ 134 0036 0022     		movs	r2, #0
+ 135 0038 1A70     		strb	r2, [r3]
+ 136 003a 0D4A     		ldr	r2, .L10+16
+ 137 003c 1378     		ldrb	r3, [r2]
+ 138 003e 0133     		adds	r3, r3, #1
+ 139 0040 DBB2     		uxtb	r3, r3
+ 140 0042 1370     		strb	r3, [r2]
+ 141 0044 1378     		ldrb	r3, [r2]
+ 142 0046 DBB2     		uxtb	r3, r3
+ 143 0048 3B2B     		cmp	r3, #59
+ 144 004a 07D9     		bls	.L7
+ 145 004c 1300     		movs	r3, r2
+ 146 004e 0022     		movs	r2, #0
+ 147 0050 1A70     		strb	r2, [r3]
+ 148 0052 084A     		ldr	r2, .L10+20
+ 149 0054 1378     		ldrb	r3, [r2]
+ 150 0056 0133     		adds	r3, r3, #1
+ 151 0058 DBB2     		uxtb	r3, r3
+ 152 005a 1370     		strb	r3, [r2]
+ 153              	.L7:
+ 154              		@ sp needed
+ 155 005c 7047     		bx	lr
+ 156              	.L11:
+ 157 005e C046     		.align	2
+ 158              	.L10:
+ 159 0060 00200040 		.word	1073750016
+ 160 0064 00000000 		.word	startFlag
+ 161 0068 00000000 		.word	stopFlag
+ 162 006c 00000000 		.word	hundredths
+ 163 0070 00000000 		.word	seconds
+ 164 0074 00000000 		.word	minutes
+ 166              		.section	.text.getState,"ax",%progbits
+ 167              		.align	1
+ 168              		.global	getState
+ 169              		.syntax unified
+ 170              		.code	16
+ 171              		.thumb_func
+ 173              	getState:
+ 174              		@ args = 0, pretend = 0, frame = 0
+ 175              		@ frame_needed = 0, uses_anonymous_args = 0
+ 176              		@ link register save eliminated.
+ 177 0000 144B     		ldr	r3, .L20
+ 178 0002 1B78     		ldrb	r3, [r3]
+ARM GAS  C:\Users\Kamva\AppData\Local\Temp\ccEgAoDs.s 			page 4
+
+
+ 179 0004 002B     		cmp	r3, #0
+ 180 0006 1FD1     		bne	.L16
+ 181 0008 134B     		ldr	r3, .L20+4
+ 182 000a 1B78     		ldrb	r3, [r3]
+ 183 000c 002B     		cmp	r3, #0
+ 184 000e 07D0     		beq	.L14
+ 185 0010 124B     		ldr	r3, .L20+8
+ 186 0012 1B78     		ldrb	r3, [r3]
+ 187 0014 002B     		cmp	r3, #0
+ 188 0016 03D1     		bne	.L14
+ 189 0018 114B     		ldr	r3, .L20+12
+ 190 001a 1B78     		ldrb	r3, [r3]
+ 191 001c 002B     		cmp	r3, #0
+ 192 001e 15D0     		beq	.L17
+ 193              	.L14:
+ 194 0020 0D4B     		ldr	r3, .L20+4
+ 195 0022 1B78     		ldrb	r3, [r3]
+ 196 0024 002B     		cmp	r3, #0
+ 197 0026 03D0     		beq	.L15
+ 198 0028 0C4B     		ldr	r3, .L20+8
+ 199 002a 1B78     		ldrb	r3, [r3]
+ 200 002c 002B     		cmp	r3, #0
+ 201 002e 0FD1     		bne	.L18
+ 202              	.L15:
+ 203 0030 094B     		ldr	r3, .L20+4
+ 204 0032 1B78     		ldrb	r3, [r3]
+ 205 0034 D8B2     		uxtb	r0, r3
+ 206 0036 002B     		cmp	r3, #0
+ 207 0038 07D0     		beq	.L13
+ 208 003a 094B     		ldr	r3, .L20+12
+ 209 003c 1B78     		ldrb	r3, [r3]
+ 210 003e D8B2     		uxtb	r0, r3
+ 211 0040 002B     		cmp	r3, #0
+ 212 0042 02D0     		beq	.L13
+ 213 0044 0320     		movs	r0, #3
+ 214 0046 00E0     		b	.L13
+ 215              	.L16:
+ 216 0048 0020     		movs	r0, #0
+ 217              	.L13:
+ 218              		@ sp needed
+ 219 004a 7047     		bx	lr
+ 220              	.L17:
+ 221 004c 0120     		movs	r0, #1
+ 222 004e FCE7     		b	.L13
+ 223              	.L18:
+ 224 0050 0220     		movs	r0, #2
+ 225 0052 FAE7     		b	.L13
+ 226              	.L21:
+ 227              		.align	2
+ 228              	.L20:
+ 229 0054 00000000 		.word	resetFlag
+ 230 0058 00000000 		.word	startFlag
+ 231 005c 00000000 		.word	lapFlag
+ 232 0060 00000000 		.word	stopFlag
+ 234              		.section	.text.convert2BCDASCII,"ax",%progbits
+ 235              		.align	1
+ 236              		.global	convert2BCDASCII
+ARM GAS  C:\Users\Kamva\AppData\Local\Temp\ccEgAoDs.s 			page 5
+
+
+ 237              		.syntax unified
+ 238              		.code	16
+ 239              		.thumb_func
+ 241              	convert2BCDASCII:
+ 242              		@ args = 0, pretend = 0, frame = 0
+ 243              		@ frame_needed = 0, uses_anonymous_args = 0
+ 244 0000 F8B5     		push	{r3, r4, r5, r6, r7, lr}
+ 245 0002 0700     		movs	r7, r0
+ 246 0004 0E00     		movs	r6, r1
+ 247 0006 1500     		movs	r5, r2
+ 248 0008 1C00     		movs	r4, r3
+ 249 000a 0A21     		movs	r1, #10
+ 250 000c FFF7FEFF 		bl	__aeabi_uidiv
+ 251 0010 3030     		adds	r0, r0, #48
+ 252 0012 2070     		strb	r0, [r4]
+ 253 0014 0A21     		movs	r1, #10
+ 254 0016 3800     		movs	r0, r7
+ 255 0018 FFF7FEFF 		bl	__aeabi_uidivmod
+ 256 001c 3031     		adds	r1, r1, #48
+ 257 001e 6170     		strb	r1, [r4, #1]
+ 258 0020 3A23     		movs	r3, #58
+ 259 0022 A370     		strb	r3, [r4, #2]
+ 260 0024 0A21     		movs	r1, #10
+ 261 0026 3000     		movs	r0, r6
+ 262 0028 FFF7FEFF 		bl	__aeabi_uidiv
+ 263 002c 3030     		adds	r0, r0, #48
+ 264 002e E070     		strb	r0, [r4, #3]
+ 265 0030 0A21     		movs	r1, #10
+ 266 0032 3000     		movs	r0, r6
+ 267 0034 FFF7FEFF 		bl	__aeabi_uidivmod
+ 268 0038 3031     		adds	r1, r1, #48
+ 269 003a 2171     		strb	r1, [r4, #4]
+ 270 003c 2E23     		movs	r3, #46
+ 271 003e 6371     		strb	r3, [r4, #5]
+ 272 0040 0A21     		movs	r1, #10
+ 273 0042 2800     		movs	r0, r5
+ 274 0044 FFF7FEFF 		bl	__aeabi_uidiv
+ 275 0048 3030     		adds	r0, r0, #48
+ 276 004a A071     		strb	r0, [r4, #6]
+ 277 004c 0A21     		movs	r1, #10
+ 278 004e 2800     		movs	r0, r5
+ 279 0050 FFF7FEFF 		bl	__aeabi_uidivmod
+ 280 0054 3031     		adds	r1, r1, #48
+ 281 0056 E171     		strb	r1, [r4, #7]
+ 282 0058 0023     		movs	r3, #0
+ 283 005a 2372     		strb	r3, [r4, #8]
+ 284              		@ sp needed
+ 285 005c F8BD     		pop	{r3, r4, r5, r6, r7, pc}
+ 287              		.section	.rodata.display.str1.4,"aMS",%progbits,1
+ 288              		.align	2
+ 289              	.LC9:
+ 290 0000 53746F70 		.ascii	"Stopwatch\000"
+ 290      77617463 
+ 290      6800
+ 291 000a 0000     		.align	2
+ 292              	.LC11:
+ 293 000c 50726573 		.ascii	"Press SW0...\000"
+ARM GAS  C:\Users\Kamva\AppData\Local\Temp\ccEgAoDs.s 			page 6
+
+
+ 293      73205357 
+ 293      302E2E2E 
+ 293      00
+ 294 0019 000000   		.align	2
+ 295              	.LC16:
+ 296 001c 54696D65 		.ascii	"Time\000"
+ 296      00
+ 297 0021 000000   		.align	2
+ 298              	.LC18:
+ 299 0024 4C617000 		.ascii	"Lap\000"
+ 300              		.align	2
+ 301              	.LC20:
+ 302 0028 53746F70 		.ascii	"Stopped\000"
+ 302      70656400 
+ 303              		.section	.text.display,"ax",%progbits
+ 304              		.align	1
+ 305              		.global	display
+ 306              		.syntax unified
+ 307              		.code	16
+ 308              		.thumb_func
+ 310              	display:
+ 311              		@ args = 0, pretend = 0, frame = 16
+ 312              		@ frame_needed = 0, uses_anonymous_args = 0
+ 313 0000 10B5     		push	{r4, lr}
+ 314 0002 84B0     		sub	sp, sp, #16
+ 315 0004 FFF7FEFF 		bl	getState
+ 316 0008 0228     		cmp	r0, #2
+ 317 000a 48D0     		beq	.L24
+ 318 000c 1DD8     		bhi	.L25
+ 319 000e 0028     		cmp	r0, #0
+ 320 0010 37D0     		beq	.L26
+ 321 0012 0128     		cmp	r0, #1
+ 322 0014 41D1     		bne	.L23
+ 323 0016 2F4B     		ldr	r3, .L30
+ 324 0018 1878     		ldrb	r0, [r3]
+ 325 001a C0B2     		uxtb	r0, r0
+ 326 001c 2E4B     		ldr	r3, .L30+4
+ 327 001e 1978     		ldrb	r1, [r3]
+ 328 0020 C9B2     		uxtb	r1, r1
+ 329 0022 2E4B     		ldr	r3, .L30+8
+ 330 0024 1A78     		ldrb	r2, [r3]
+ 331 0026 D2B2     		uxtb	r2, r2
+ 332 0028 01AC     		add	r4, sp, #4
+ 333 002a 2300     		movs	r3, r4
+ 334 002c FFF7FEFF 		bl	convert2BCDASCII
+ 335 0030 2B48     		ldr	r0, .L30+12
+ 336 0032 FFF7FEFF 		bl	lcd_putstring
+ 337 0036 C020     		movs	r0, #192
+ 338 0038 FFF7FEFF 		bl	lcd_command
+ 339 003c 2000     		movs	r0, r4
+ 340 003e FFF7FEFF 		bl	lcd_putstring
+ 341 0042 284B     		ldr	r3, .L30+16
+ 342 0044 0122     		movs	r2, #1
+ 343 0046 5A61     		str	r2, [r3, #20]
+ 344 0048 27E0     		b	.L23
+ 345              	.L25:
+ 346 004a 0328     		cmp	r0, #3
+ARM GAS  C:\Users\Kamva\AppData\Local\Temp\ccEgAoDs.s 			page 7
+
+
+ 347 004c 25D1     		bne	.L23
+ 348 004e 214B     		ldr	r3, .L30
+ 349 0050 1878     		ldrb	r0, [r3]
+ 350 0052 C0B2     		uxtb	r0, r0
+ 351 0054 204B     		ldr	r3, .L30+4
+ 352 0056 1978     		ldrb	r1, [r3]
+ 353 0058 C9B2     		uxtb	r1, r1
+ 354 005a 204B     		ldr	r3, .L30+8
+ 355 005c 1A78     		ldrb	r2, [r3]
+ 356 005e D2B2     		uxtb	r2, r2
+ 357 0060 01AC     		add	r4, sp, #4
+ 358 0062 2300     		movs	r3, r4
+ 359 0064 FFF7FEFF 		bl	convert2BCDASCII
+ 360 0068 1F48     		ldr	r0, .L30+20
+ 361 006a FFF7FEFF 		bl	lcd_putstring
+ 362 006e C020     		movs	r0, #192
+ 363 0070 FFF7FEFF 		bl	lcd_command
+ 364 0074 2000     		movs	r0, r4
+ 365 0076 FFF7FEFF 		bl	lcd_putstring
+ 366 007a 1A4B     		ldr	r3, .L30+16
+ 367 007c 0422     		movs	r2, #4
+ 368 007e 5A61     		str	r2, [r3, #20]
+ 369 0080 0BE0     		b	.L23
+ 370              	.L26:
+ 371 0082 1A48     		ldr	r0, .L30+24
+ 372 0084 FFF7FEFF 		bl	lcd_putstring
+ 373 0088 C020     		movs	r0, #192
+ 374 008a FFF7FEFF 		bl	lcd_command
+ 375 008e 1848     		ldr	r0, .L30+28
+ 376 0090 FFF7FEFF 		bl	lcd_putstring
+ 377 0094 134B     		ldr	r3, .L30+16
+ 378 0096 0822     		movs	r2, #8
+ 379 0098 5A61     		str	r2, [r3, #20]
+ 380              	.L23:
+ 381 009a 04B0     		add	sp, sp, #16
+ 382              		@ sp needed
+ 383 009c 10BD     		pop	{r4, pc}
+ 384              	.L24:
+ 385 009e 0D4B     		ldr	r3, .L30
+ 386 00a0 1878     		ldrb	r0, [r3]
+ 387 00a2 C0B2     		uxtb	r0, r0
+ 388 00a4 0C4B     		ldr	r3, .L30+4
+ 389 00a6 1978     		ldrb	r1, [r3]
+ 390 00a8 C9B2     		uxtb	r1, r1
+ 391 00aa 0C4B     		ldr	r3, .L30+8
+ 392 00ac 1A78     		ldrb	r2, [r3]
+ 393 00ae D2B2     		uxtb	r2, r2
+ 394 00b0 01AC     		add	r4, sp, #4
+ 395 00b2 2300     		movs	r3, r4
+ 396 00b4 FFF7FEFF 		bl	convert2BCDASCII
+ 397 00b8 0E48     		ldr	r0, .L30+32
+ 398 00ba FFF7FEFF 		bl	lcd_putstring
+ 399 00be C020     		movs	r0, #192
+ 400 00c0 FFF7FEFF 		bl	lcd_command
+ 401 00c4 2000     		movs	r0, r4
+ 402 00c6 FFF7FEFF 		bl	lcd_putstring
+ 403 00ca 064B     		ldr	r3, .L30+16
+ARM GAS  C:\Users\Kamva\AppData\Local\Temp\ccEgAoDs.s 			page 8
+
+
+ 404 00cc 0222     		movs	r2, #2
+ 405 00ce 5A61     		str	r2, [r3, #20]
+ 406 00d0 E3E7     		b	.L23
+ 407              	.L31:
+ 408 00d2 C046     		.align	2
+ 409              	.L30:
+ 410 00d4 00000000 		.word	minutes
+ 411 00d8 00000000 		.word	seconds
+ 412 00dc 00000000 		.word	hundredths
+ 413 00e0 1C000000 		.word	.LC16
+ 414 00e4 00040048 		.word	1207960576
+ 415 00e8 28000000 		.word	.LC20
+ 416 00ec 00000000 		.word	.LC9
+ 417 00f0 0C000000 		.word	.LC11
+ 418 00f4 24000000 		.word	.LC18
+ 420              		.section	.text.checkPB,"ax",%progbits
+ 421              		.align	1
+ 422              		.global	checkPB
+ 423              		.syntax unified
+ 424              		.code	16
+ 425              		.thumb_func
+ 427              	checkPB:
+ 428              		@ args = 0, pretend = 0, frame = 0
+ 429              		@ frame_needed = 0, uses_anonymous_args = 0
+ 430              		@ link register save eliminated.
+ 431 0000 9023     		movs	r3, #144
+ 432 0002 DB05     		lsls	r3, r3, #23
+ 433 0004 1B69     		ldr	r3, [r3, #16]
+ 434 0006 DB07     		lsls	r3, r3, #31
+ 435 0008 0AD4     		bmi	.L33
+ 436 000a 204B     		ldr	r3, .L38
+ 437 000c 0122     		movs	r2, #1
+ 438 000e 1A70     		strb	r2, [r3]
+ 439 0010 1F4A     		ldr	r2, .L38+4
+ 440 0012 0023     		movs	r3, #0
+ 441 0014 1370     		strb	r3, [r2]
+ 442 0016 1F4A     		ldr	r2, .L38+8
+ 443 0018 1370     		strb	r3, [r2]
+ 444 001a 1F4A     		ldr	r2, .L38+12
+ 445 001c 1370     		strb	r3, [r2]
+ 446              	.L32:
+ 447              		@ sp needed
+ 448 001e 7047     		bx	lr
+ 449              	.L33:
+ 450 0020 9023     		movs	r3, #144
+ 451 0022 DB05     		lsls	r3, r3, #23
+ 452 0024 1B69     		ldr	r3, [r3, #16]
+ 453 0026 9B07     		lsls	r3, r3, #30
+ 454 0028 0AD4     		bmi	.L35
+ 455 002a 184B     		ldr	r3, .L38
+ 456 002c 0122     		movs	r2, #1
+ 457 002e 1A70     		strb	r2, [r3]
+ 458 0030 174B     		ldr	r3, .L38+4
+ 459 0032 1A70     		strb	r2, [r3]
+ 460 0034 174B     		ldr	r3, .L38+8
+ 461 0036 0022     		movs	r2, #0
+ 462 0038 1A70     		strb	r2, [r3]
+ARM GAS  C:\Users\Kamva\AppData\Local\Temp\ccEgAoDs.s 			page 9
+
+
+ 463 003a 174B     		ldr	r3, .L38+12
+ 464 003c 1A70     		strb	r2, [r3]
+ 465 003e EEE7     		b	.L32
+ 466              	.L35:
+ 467 0040 9023     		movs	r3, #144
+ 468 0042 DB05     		lsls	r3, r3, #23
+ 469 0044 1B69     		ldr	r3, [r3, #16]
+ 470 0046 5B07     		lsls	r3, r3, #29
+ 471 0048 0AD4     		bmi	.L36
+ 472 004a 104B     		ldr	r3, .L38
+ 473 004c 0121     		movs	r1, #1
+ 474 004e 1970     		strb	r1, [r3]
+ 475 0050 0F4B     		ldr	r3, .L38+4
+ 476 0052 0022     		movs	r2, #0
+ 477 0054 1A70     		strb	r2, [r3]
+ 478 0056 0F4B     		ldr	r3, .L38+8
+ 479 0058 1970     		strb	r1, [r3]
+ 480 005a 0F4B     		ldr	r3, .L38+12
+ 481 005c 1A70     		strb	r2, [r3]
+ 482 005e DEE7     		b	.L32
+ 483              	.L36:
+ 484 0060 9023     		movs	r3, #144
+ 485 0062 DB05     		lsls	r3, r3, #23
+ 486 0064 1B69     		ldr	r3, [r3, #16]
+ 487 0066 1B07     		lsls	r3, r3, #28
+ 488 0068 D9D4     		bmi	.L32
+ 489 006a 084A     		ldr	r2, .L38
+ 490 006c 0023     		movs	r3, #0
+ 491 006e 1370     		strb	r3, [r2]
+ 492 0070 074A     		ldr	r2, .L38+4
+ 493 0072 1370     		strb	r3, [r2]
+ 494 0074 074A     		ldr	r2, .L38+8
+ 495 0076 1370     		strb	r3, [r2]
+ 496 0078 074A     		ldr	r2, .L38+12
+ 497 007a 0121     		movs	r1, #1
+ 498 007c 1170     		strb	r1, [r2]
+ 499 007e 074A     		ldr	r2, .L38+16
+ 500 0080 1370     		strb	r3, [r2]
+ 501 0082 074A     		ldr	r2, .L38+20
+ 502 0084 1370     		strb	r3, [r2]
+ 503 0086 074A     		ldr	r2, .L38+24
+ 504 0088 1370     		strb	r3, [r2]
+ 505 008a C8E7     		b	.L32
+ 506              	.L39:
+ 507              		.align	2
+ 508              	.L38:
+ 509 008c 00000000 		.word	startFlag
+ 510 0090 00000000 		.word	lapFlag
+ 511 0094 00000000 		.word	stopFlag
+ 512 0098 00000000 		.word	resetFlag
+ 513 009c 00000000 		.word	hundredths
+ 514 00a0 00000000 		.word	seconds
+ 515 00a4 00000000 		.word	minutes
+ 517              		.section	.text.main,"ax",%progbits
+ 518              		.align	1
+ 519              		.global	main
+ 520              		.syntax unified
+ARM GAS  C:\Users\Kamva\AppData\Local\Temp\ccEgAoDs.s 			page 10
+
+
+ 521              		.code	16
+ 522              		.thumb_func
+ 524              	main:
+ 525              		@ Volatile: function does not return.
+ 526              		@ args = 0, pretend = 0, frame = 0
+ 527              		@ frame_needed = 0, uses_anonymous_args = 0
+ 528 0000 10B5     		push	{r4, lr}
+ 529 0002 FFF7FEFF 		bl	initGPIO
+ 530 0006 FFF7FEFF 		bl	init_LCD
+ 531 000a FFF7FEFF 		bl	initTIM14
+ 532 000e 04E0     		b	.L41
+ 533              	.L42:
+ 534 0010 0B4A     		ldr	r2, .L44
+ 535 0012 1368     		ldr	r3, [r2]
+ 536 0014 0121     		movs	r1, #1
+ 537 0016 8B43     		bics	r3, r1
+ 538 0018 1360     		str	r3, [r2]
+ 539              	.L41:
+ 540 001a FFF7FEFF 		bl	checkPB
+ 541 001e FFF7FEFF 		bl	display
+ 542 0022 084B     		ldr	r3, .L44+4
+ 543 0024 1B78     		ldrb	r3, [r3]
+ 544 0026 002B     		cmp	r3, #0
+ 545 0028 F2D0     		beq	.L42
+ 546 002a 074B     		ldr	r3, .L44+8
+ 547 002c 1B78     		ldrb	r3, [r3]
+ 548 002e 002B     		cmp	r3, #0
+ 549 0030 EED1     		bne	.L42
+ 550 0032 034A     		ldr	r2, .L44
+ 551 0034 1368     		ldr	r3, [r2]
+ 552 0036 0121     		movs	r1, #1
+ 553 0038 0B43     		orrs	r3, r1
+ 554 003a 1360     		str	r3, [r2]
+ 555 003c EDE7     		b	.L41
+ 556              	.L45:
+ 557 003e C046     		.align	2
+ 558              	.L44:
+ 559 0040 00200040 		.word	1073750016
+ 560 0044 00000000 		.word	startFlag
+ 561 0048 00000000 		.word	stopFlag
+ 563              		.global	hundredths
+ 564              		.section	.bss.hundredths,"aw",%nobits
+ 567              	hundredths:
+ 568 0000 00       		.space	1
+ 569              		.global	seconds
+ 570              		.section	.bss.seconds,"aw",%nobits
+ 573              	seconds:
+ 574 0000 00       		.space	1
+ 575              		.global	minutes
+ 576              		.section	.bss.minutes,"aw",%nobits
+ 579              	minutes:
+ 580 0000 00       		.space	1
+ 581              		.global	resetFlag
+ 582              		.section	.data.resetFlag,"aw"
+ 585              	resetFlag:
+ 586 0000 01       		.byte	1
+ 587              		.global	stopFlag
+ARM GAS  C:\Users\Kamva\AppData\Local\Temp\ccEgAoDs.s 			page 11
+
+
+ 588              		.section	.bss.stopFlag,"aw",%nobits
+ 591              	stopFlag:
+ 592 0000 00       		.space	1
+ 593              		.global	lapFlag
+ 594              		.section	.bss.lapFlag,"aw",%nobits
+ 597              	lapFlag:
+ 598 0000 00       		.space	1
+ 599              		.global	startFlag
+ 600              		.section	.bss.startFlag,"aw",%nobits
+ 603              	startFlag:
+ 604 0000 00       		.space	1
+ 605              		.global	__aeabi_uidivmod
+ 606              		.global	__aeabi_uidiv
+ 607              		.ident	"GCC: (xPack GNU Arm Embedded GCC x86_64) 14.2.1 20241119"
+ARM GAS  C:\Users\Kamva\AppData\Local\Temp\ccEgAoDs.s 			page 12
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 Assignment-NYKKUD006.c
+C:\Users\Kamva\AppData\Local\Temp\ccEgAoDs.s:16     .text.initTIM14:00000000 $t
+C:\Users\Kamva\AppData\Local\Temp\ccEgAoDs.s:22     .text.initTIM14:00000000 initTIM14
+C:\Users\Kamva\AppData\Local\Temp\ccEgAoDs.s:52     .text.initTIM14:0000002c $d
+C:\Users\Kamva\AppData\Local\Temp\ccEgAoDs.s:58     .text.initGPIO:00000000 $t
+C:\Users\Kamva\AppData\Local\Temp\ccEgAoDs.s:64     .text.initGPIO:00000000 initGPIO
+C:\Users\Kamva\AppData\Local\Temp\ccEgAoDs.s:93     .text.initGPIO:0000002c $d
+C:\Users\Kamva\AppData\Local\Temp\ccEgAoDs.s:97     .text.TIM14_IRQHandler:00000000 $t
+C:\Users\Kamva\AppData\Local\Temp\ccEgAoDs.s:103    .text.TIM14_IRQHandler:00000000 TIM14_IRQHandler
+C:\Users\Kamva\AppData\Local\Temp\ccEgAoDs.s:159    .text.TIM14_IRQHandler:00000060 $d
+C:\Users\Kamva\AppData\Local\Temp\ccEgAoDs.s:603    .bss.startFlag:00000000 startFlag
+C:\Users\Kamva\AppData\Local\Temp\ccEgAoDs.s:591    .bss.stopFlag:00000000 stopFlag
+C:\Users\Kamva\AppData\Local\Temp\ccEgAoDs.s:567    .bss.hundredths:00000000 hundredths
+C:\Users\Kamva\AppData\Local\Temp\ccEgAoDs.s:573    .bss.seconds:00000000 seconds
+C:\Users\Kamva\AppData\Local\Temp\ccEgAoDs.s:579    .bss.minutes:00000000 minutes
+C:\Users\Kamva\AppData\Local\Temp\ccEgAoDs.s:167    .text.getState:00000000 $t
+C:\Users\Kamva\AppData\Local\Temp\ccEgAoDs.s:173    .text.getState:00000000 getState
+C:\Users\Kamva\AppData\Local\Temp\ccEgAoDs.s:229    .text.getState:00000054 $d
+C:\Users\Kamva\AppData\Local\Temp\ccEgAoDs.s:585    .data.resetFlag:00000000 resetFlag
+C:\Users\Kamva\AppData\Local\Temp\ccEgAoDs.s:597    .bss.lapFlag:00000000 lapFlag
+C:\Users\Kamva\AppData\Local\Temp\ccEgAoDs.s:235    .text.convert2BCDASCII:00000000 $t
+C:\Users\Kamva\AppData\Local\Temp\ccEgAoDs.s:241    .text.convert2BCDASCII:00000000 convert2BCDASCII
+C:\Users\Kamva\AppData\Local\Temp\ccEgAoDs.s:288    .rodata.display.str1.4:00000000 $d
+C:\Users\Kamva\AppData\Local\Temp\ccEgAoDs.s:304    .text.display:00000000 $t
+C:\Users\Kamva\AppData\Local\Temp\ccEgAoDs.s:310    .text.display:00000000 display
+C:\Users\Kamva\AppData\Local\Temp\ccEgAoDs.s:410    .text.display:000000d4 $d
+C:\Users\Kamva\AppData\Local\Temp\ccEgAoDs.s:421    .text.checkPB:00000000 $t
+C:\Users\Kamva\AppData\Local\Temp\ccEgAoDs.s:427    .text.checkPB:00000000 checkPB
+C:\Users\Kamva\AppData\Local\Temp\ccEgAoDs.s:509    .text.checkPB:0000008c $d
+C:\Users\Kamva\AppData\Local\Temp\ccEgAoDs.s:518    .text.main:00000000 $t
+C:\Users\Kamva\AppData\Local\Temp\ccEgAoDs.s:524    .text.main:00000000 main
+C:\Users\Kamva\AppData\Local\Temp\ccEgAoDs.s:559    .text.main:00000040 $d
+C:\Users\Kamva\AppData\Local\Temp\ccEgAoDs.s:568    .bss.hundredths:00000000 $d
+C:\Users\Kamva\AppData\Local\Temp\ccEgAoDs.s:574    .bss.seconds:00000000 $d
+C:\Users\Kamva\AppData\Local\Temp\ccEgAoDs.s:580    .bss.minutes:00000000 $d
+C:\Users\Kamva\AppData\Local\Temp\ccEgAoDs.s:592    .bss.stopFlag:00000000 $d
+C:\Users\Kamva\AppData\Local\Temp\ccEgAoDs.s:598    .bss.lapFlag:00000000 $d
+C:\Users\Kamva\AppData\Local\Temp\ccEgAoDs.s:604    .bss.startFlag:00000000 $d
+
+UNDEFINED SYMBOLS
+__aeabi_uidiv
+__aeabi_uidivmod
+lcd_putstring
+lcd_command
+init_LCD

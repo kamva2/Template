@@ -1,0 +1,1977 @@
+ARM GAS  C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s 			page 1
+
+
+   1              		.cpu cortex-m0
+   2              		.arch armv6s-m
+   3              		.fpu softvfp
+   4              		.eabi_attribute 20, 1
+   5              		.eabi_attribute 21, 1
+   6              		.eabi_attribute 23, 3
+   7              		.eabi_attribute 24, 1
+   8              		.eabi_attribute 25, 1
+   9              		.eabi_attribute 26, 1
+  10              		.eabi_attribute 30, 1
+  11              		.eabi_attribute 34, 0
+  12              		.eabi_attribute 18, 4
+  13              		.file	"Assignment-NYKKUD006.c"
+  14              		.text
+  15              	.Ltext0:
+  16              		.cfi_sections	.debug_frame
+  17              		.file 1 "Core/Src/Assignment-NYKKUD006.c"
+  18              		.section	.text.initTIM14,"ax",%progbits
+  19              		.align	1
+  20              		.global	initTIM14
+  21              		.syntax unified
+  22              		.code	16
+  23              		.thumb_func
+  25              	initTIM14:
+  26              	.LFB43:
+   1:Core/Src/Assignment-NYKKUD006.c **** #include "stm32f0xx.h"       
+   2:Core/Src/Assignment-NYKKUD006.c **** #include "lcd_stm32f0.h"     
+   3:Core/Src/Assignment-NYKKUD006.c **** #include <stdint.h> 
+   4:Core/Src/Assignment-NYKKUD006.c ****  #include <stdio.h>
+   5:Core/Src/Assignment-NYKKUD006.c **** 
+   6:Core/Src/Assignment-NYKKUD006.c **** //(a)Ticks = 0.01 × 8,000,000 = 80,000 ticks
+   7:Core/Src/Assignment-NYKKUD006.c **** //Prescaler = ceil(80000/65535) = 2
+   8:Core/Src/Assignment-NYKKUD006.c **** //PSC = prescaler - 1 = 1
+   9:Core/Src/Assignment-NYKKUD006.c **** //ARR = 80 000/2 = 40000
+  10:Core/Src/Assignment-NYKKUD006.c **** 
+  11:Core/Src/Assignment-NYKKUD006.c **** //TIM14->PSC = 1;       
+  12:Core/Src/Assignment-NYKKUD006.c **** //TIM14->ARR = 40000; 
+  13:Core/Src/Assignment-NYKKUD006.c **** 
+  14:Core/Src/Assignment-NYKKUD006.c **** //global flag variables
+  15:Core/Src/Assignment-NYKKUD006.c **** 
+  16:Core/Src/Assignment-NYKKUD006.c **** // Declared volatile because they are modified outside main(), e.g. by interrupts
+  17:Core/Src/Assignment-NYKKUD006.c **** volatile uint8_t startFlag = 0;
+  18:Core/Src/Assignment-NYKKUD006.c **** volatile uint8_t lapFlag = 0;
+  19:Core/Src/Assignment-NYKKUD006.c **** volatile uint8_t stopFlag = 0;
+  20:Core/Src/Assignment-NYKKUD006.c **** volatile uint8_t resetFlag = 1;
+  21:Core/Src/Assignment-NYKKUD006.c **** 
+  22:Core/Src/Assignment-NYKKUD006.c **** //global stopwatch variables
+  23:Core/Src/Assignment-NYKKUD006.c **** // Declared volatile because they are modified outside main(), e.g. by interrupts
+  24:Core/Src/Assignment-NYKKUD006.c **** volatile uint8_t minutes = 0;
+  25:Core/Src/Assignment-NYKKUD006.c **** volatile uint8_t seconds = 0;
+  26:Core/Src/Assignment-NYKKUD006.c **** volatile uint8_t hundredths = 0;
+  27:Core/Src/Assignment-NYKKUD006.c **** 
+  28:Core/Src/Assignment-NYKKUD006.c **** //stopwatch cases:
+  29:Core/Src/Assignment-NYKKUD006.c **** #define STATE_RESET  0
+  30:Core/Src/Assignment-NYKKUD006.c **** #define STATE_START  1
+  31:Core/Src/Assignment-NYKKUD006.c **** #define STATE_LAP    2
+  32:Core/Src/Assignment-NYKKUD006.c **** #define STATE_STOP   3
+ARM GAS  C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s 			page 2
+
+
+  33:Core/Src/Assignment-NYKKUD006.c **** 
+  34:Core/Src/Assignment-NYKKUD006.c **** 
+  35:Core/Src/Assignment-NYKKUD006.c **** //(b)
+  36:Core/Src/Assignment-NYKKUD006.c **** void initTIM14(void) {
+  27              		.loc 1 36 22 view -0
+  28              		.cfi_startproc
+  29              		@ args = 0, pretend = 0, frame = 0
+  30              		@ frame_needed = 0, uses_anonymous_args = 0
+  31              		@ link register save eliminated.
+  37:Core/Src/Assignment-NYKKUD006.c ****     RCC->APB1ENR |= RCC_APB1ENR_TIM14EN;   // enable TIM14
+  32              		.loc 1 37 5 view .LVU1
+  33              		.loc 1 37 8 is_stmt 0 view .LVU2
+  34 0000 0A4A     		ldr	r2, .L2
+  35 0002 D169     		ldr	r1, [r2, #28]
+  36              		.loc 1 37 18 view .LVU3
+  37 0004 8023     		movs	r3, #128
+  38 0006 5B00     		lsls	r3, r3, #1
+  39 0008 0B43     		orrs	r3, r1
+  40 000a D361     		str	r3, [r2, #28]
+  38:Core/Src/Assignment-NYKKUD006.c ****     TIM14->PSC = 1;                        // prescaler = 2
+  41              		.loc 1 38 5 is_stmt 1 view .LVU4
+  42              		.loc 1 38 16 is_stmt 0 view .LVU5
+  43 000c 084B     		ldr	r3, .L2+4
+  44 000e 0121     		movs	r1, #1
+  45 0010 9962     		str	r1, [r3, #40]
+  39:Core/Src/Assignment-NYKKUD006.c ****     TIM14->ARR = 40000;                   // ARR = 40,000 for 0.01s at 4 MHz
+  46              		.loc 1 39 5 is_stmt 1 view .LVU6
+  47              		.loc 1 39 16 is_stmt 0 view .LVU7
+  48 0012 084A     		ldr	r2, .L2+8
+  49 0014 DA62     		str	r2, [r3, #44]
+  40:Core/Src/Assignment-NYKKUD006.c ****     TIM14->DIER |= TIM_DIER_UIE;          // enable update interrupt
+  50              		.loc 1 40 5 is_stmt 1 view .LVU8
+  51              		.loc 1 40 10 is_stmt 0 view .LVU9
+  52 0016 DA68     		ldr	r2, [r3, #12]
+  53              		.loc 1 40 17 view .LVU10
+  54 0018 0A43     		orrs	r2, r1
+  55 001a DA60     		str	r2, [r3, #12]
+  41:Core/Src/Assignment-NYKKUD006.c ****     TIM14->CR1 &= ~TIM_CR1_CEN;           // timer initially OFF
+  56              		.loc 1 41 5 is_stmt 1 view .LVU11
+  57              		.loc 1 41 10 is_stmt 0 view .LVU12
+  58 001c 1A68     		ldr	r2, [r3]
+  59              		.loc 1 41 16 view .LVU13
+  60 001e 8A43     		bics	r2, r1
+  61 0020 1A60     		str	r2, [r3]
+  42:Core/Src/Assignment-NYKKUD006.c ****     NVIC_EnableIRQ(TIM14_IRQn);           // enable NVIC interrupt
+  62              		.loc 1 42 5 is_stmt 1 view .LVU14
+  63              	.LVL0:
+  64              	.LBB4:
+  65              	.LBI4:
+  66              		.file 2 "Drivers/CMSIS/Include/core_cm0.h"
+   1:Drivers/CMSIS/Include/core_cm0.h **** /**************************************************************************//**
+   2:Drivers/CMSIS/Include/core_cm0.h ****  * @file     core_cm0.h
+   3:Drivers/CMSIS/Include/core_cm0.h ****  * @brief    CMSIS Cortex-M0 Core Peripheral Access Layer Header File
+   4:Drivers/CMSIS/Include/core_cm0.h ****  * @version  V5.0.5
+   5:Drivers/CMSIS/Include/core_cm0.h ****  * @date     28. May 2018
+   6:Drivers/CMSIS/Include/core_cm0.h ****  ******************************************************************************/
+   7:Drivers/CMSIS/Include/core_cm0.h **** /*
+ARM GAS  C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s 			page 3
+
+
+   8:Drivers/CMSIS/Include/core_cm0.h ****  * Copyright (c) 2009-2018 Arm Limited. All rights reserved.
+   9:Drivers/CMSIS/Include/core_cm0.h ****  *
+  10:Drivers/CMSIS/Include/core_cm0.h ****  * SPDX-License-Identifier: Apache-2.0
+  11:Drivers/CMSIS/Include/core_cm0.h ****  *
+  12:Drivers/CMSIS/Include/core_cm0.h ****  * Licensed under the Apache License, Version 2.0 (the License); you may
+  13:Drivers/CMSIS/Include/core_cm0.h ****  * not use this file except in compliance with the License.
+  14:Drivers/CMSIS/Include/core_cm0.h ****  * You may obtain a copy of the License at
+  15:Drivers/CMSIS/Include/core_cm0.h ****  *
+  16:Drivers/CMSIS/Include/core_cm0.h ****  * www.apache.org/licenses/LICENSE-2.0
+  17:Drivers/CMSIS/Include/core_cm0.h ****  *
+  18:Drivers/CMSIS/Include/core_cm0.h ****  * Unless required by applicable law or agreed to in writing, software
+  19:Drivers/CMSIS/Include/core_cm0.h ****  * distributed under the License is distributed on an AS IS BASIS, WITHOUT
+  20:Drivers/CMSIS/Include/core_cm0.h ****  * WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  21:Drivers/CMSIS/Include/core_cm0.h ****  * See the License for the specific language governing permissions and
+  22:Drivers/CMSIS/Include/core_cm0.h ****  * limitations under the License.
+  23:Drivers/CMSIS/Include/core_cm0.h ****  */
+  24:Drivers/CMSIS/Include/core_cm0.h **** 
+  25:Drivers/CMSIS/Include/core_cm0.h **** #if   defined ( __ICCARM__ )
+  26:Drivers/CMSIS/Include/core_cm0.h ****   #pragma system_include         /* treat file as system include file for MISRA check */
+  27:Drivers/CMSIS/Include/core_cm0.h **** #elif defined (__clang__)
+  28:Drivers/CMSIS/Include/core_cm0.h ****   #pragma clang system_header   /* treat file as system include file */
+  29:Drivers/CMSIS/Include/core_cm0.h **** #endif
+  30:Drivers/CMSIS/Include/core_cm0.h **** 
+  31:Drivers/CMSIS/Include/core_cm0.h **** #ifndef __CORE_CM0_H_GENERIC
+  32:Drivers/CMSIS/Include/core_cm0.h **** #define __CORE_CM0_H_GENERIC
+  33:Drivers/CMSIS/Include/core_cm0.h **** 
+  34:Drivers/CMSIS/Include/core_cm0.h **** #include <stdint.h>
+  35:Drivers/CMSIS/Include/core_cm0.h **** 
+  36:Drivers/CMSIS/Include/core_cm0.h **** #ifdef __cplusplus
+  37:Drivers/CMSIS/Include/core_cm0.h ****  extern "C" {
+  38:Drivers/CMSIS/Include/core_cm0.h **** #endif
+  39:Drivers/CMSIS/Include/core_cm0.h **** 
+  40:Drivers/CMSIS/Include/core_cm0.h **** /**
+  41:Drivers/CMSIS/Include/core_cm0.h ****   \page CMSIS_MISRA_Exceptions  MISRA-C:2004 Compliance Exceptions
+  42:Drivers/CMSIS/Include/core_cm0.h ****   CMSIS violates the following MISRA-C:2004 rules:
+  43:Drivers/CMSIS/Include/core_cm0.h **** 
+  44:Drivers/CMSIS/Include/core_cm0.h ****    \li Required Rule 8.5, object/function definition in header file.<br>
+  45:Drivers/CMSIS/Include/core_cm0.h ****      Function definitions in header files are used to allow 'inlining'.
+  46:Drivers/CMSIS/Include/core_cm0.h **** 
+  47:Drivers/CMSIS/Include/core_cm0.h ****    \li Required Rule 18.4, declaration of union type or object of union type: '{...}'.<br>
+  48:Drivers/CMSIS/Include/core_cm0.h ****      Unions are used for effective representation of core registers.
+  49:Drivers/CMSIS/Include/core_cm0.h **** 
+  50:Drivers/CMSIS/Include/core_cm0.h ****    \li Advisory Rule 19.7, Function-like macro defined.<br>
+  51:Drivers/CMSIS/Include/core_cm0.h ****      Function-like macros are used to allow more efficient code.
+  52:Drivers/CMSIS/Include/core_cm0.h ****  */
+  53:Drivers/CMSIS/Include/core_cm0.h **** 
+  54:Drivers/CMSIS/Include/core_cm0.h **** 
+  55:Drivers/CMSIS/Include/core_cm0.h **** /*******************************************************************************
+  56:Drivers/CMSIS/Include/core_cm0.h ****  *                 CMSIS definitions
+  57:Drivers/CMSIS/Include/core_cm0.h ****  ******************************************************************************/
+  58:Drivers/CMSIS/Include/core_cm0.h **** /**
+  59:Drivers/CMSIS/Include/core_cm0.h ****   \ingroup Cortex_M0
+  60:Drivers/CMSIS/Include/core_cm0.h ****   @{
+  61:Drivers/CMSIS/Include/core_cm0.h ****  */
+  62:Drivers/CMSIS/Include/core_cm0.h **** 
+  63:Drivers/CMSIS/Include/core_cm0.h **** #include "cmsis_version.h"
+  64:Drivers/CMSIS/Include/core_cm0.h ****  
+ARM GAS  C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s 			page 4
+
+
+  65:Drivers/CMSIS/Include/core_cm0.h **** /*  CMSIS CM0 definitions */
+  66:Drivers/CMSIS/Include/core_cm0.h **** #define __CM0_CMSIS_VERSION_MAIN  (__CM_CMSIS_VERSION_MAIN)              /*!< \deprecated [31:16] C
+  67:Drivers/CMSIS/Include/core_cm0.h **** #define __CM0_CMSIS_VERSION_SUB   (__CM_CMSIS_VERSION_SUB)               /*!< \deprecated [15:0]  C
+  68:Drivers/CMSIS/Include/core_cm0.h **** #define __CM0_CMSIS_VERSION       ((__CM0_CMSIS_VERSION_MAIN << 16U) | \
+  69:Drivers/CMSIS/Include/core_cm0.h ****                                     __CM0_CMSIS_VERSION_SUB           )  /*!< \deprecated CMSIS HAL
+  70:Drivers/CMSIS/Include/core_cm0.h **** 
+  71:Drivers/CMSIS/Include/core_cm0.h **** #define __CORTEX_M                (0U)                                   /*!< Cortex-M Core */
+  72:Drivers/CMSIS/Include/core_cm0.h **** 
+  73:Drivers/CMSIS/Include/core_cm0.h **** /** __FPU_USED indicates whether an FPU is used or not.
+  74:Drivers/CMSIS/Include/core_cm0.h ****     This core does not support an FPU at all
+  75:Drivers/CMSIS/Include/core_cm0.h **** */
+  76:Drivers/CMSIS/Include/core_cm0.h **** #define __FPU_USED       0U
+  77:Drivers/CMSIS/Include/core_cm0.h **** 
+  78:Drivers/CMSIS/Include/core_cm0.h **** #if defined ( __CC_ARM )
+  79:Drivers/CMSIS/Include/core_cm0.h ****   #if defined __TARGET_FPU_VFP
+  80:Drivers/CMSIS/Include/core_cm0.h ****     #error "Compiler generates FPU instructions for a device without an FPU (check __FPU_PRESENT)"
+  81:Drivers/CMSIS/Include/core_cm0.h ****   #endif
+  82:Drivers/CMSIS/Include/core_cm0.h **** 
+  83:Drivers/CMSIS/Include/core_cm0.h **** #elif defined (__ARMCC_VERSION) && (__ARMCC_VERSION >= 6010050)
+  84:Drivers/CMSIS/Include/core_cm0.h ****   #if defined __ARM_PCS_VFP
+  85:Drivers/CMSIS/Include/core_cm0.h ****     #error "Compiler generates FPU instructions for a device without an FPU (check __FPU_PRESENT)"
+  86:Drivers/CMSIS/Include/core_cm0.h ****   #endif
+  87:Drivers/CMSIS/Include/core_cm0.h **** 
+  88:Drivers/CMSIS/Include/core_cm0.h **** #elif defined ( __GNUC__ )
+  89:Drivers/CMSIS/Include/core_cm0.h ****   #if defined (__VFP_FP__) && !defined(__SOFTFP__)
+  90:Drivers/CMSIS/Include/core_cm0.h ****     #error "Compiler generates FPU instructions for a device without an FPU (check __FPU_PRESENT)"
+  91:Drivers/CMSIS/Include/core_cm0.h ****   #endif
+  92:Drivers/CMSIS/Include/core_cm0.h **** 
+  93:Drivers/CMSIS/Include/core_cm0.h **** #elif defined ( __ICCARM__ )
+  94:Drivers/CMSIS/Include/core_cm0.h ****   #if defined __ARMVFP__
+  95:Drivers/CMSIS/Include/core_cm0.h ****     #error "Compiler generates FPU instructions for a device without an FPU (check __FPU_PRESENT)"
+  96:Drivers/CMSIS/Include/core_cm0.h ****   #endif
+  97:Drivers/CMSIS/Include/core_cm0.h **** 
+  98:Drivers/CMSIS/Include/core_cm0.h **** #elif defined ( __TI_ARM__ )
+  99:Drivers/CMSIS/Include/core_cm0.h ****   #if defined __TI_VFP_SUPPORT__
+ 100:Drivers/CMSIS/Include/core_cm0.h ****     #error "Compiler generates FPU instructions for a device without an FPU (check __FPU_PRESENT)"
+ 101:Drivers/CMSIS/Include/core_cm0.h ****   #endif
+ 102:Drivers/CMSIS/Include/core_cm0.h **** 
+ 103:Drivers/CMSIS/Include/core_cm0.h **** #elif defined ( __TASKING__ )
+ 104:Drivers/CMSIS/Include/core_cm0.h ****   #if defined __FPU_VFP__
+ 105:Drivers/CMSIS/Include/core_cm0.h ****     #error "Compiler generates FPU instructions for a device without an FPU (check __FPU_PRESENT)"
+ 106:Drivers/CMSIS/Include/core_cm0.h ****   #endif
+ 107:Drivers/CMSIS/Include/core_cm0.h **** 
+ 108:Drivers/CMSIS/Include/core_cm0.h **** #elif defined ( __CSMC__ )
+ 109:Drivers/CMSIS/Include/core_cm0.h ****   #if ( __CSMC__ & 0x400U)
+ 110:Drivers/CMSIS/Include/core_cm0.h ****     #error "Compiler generates FPU instructions for a device without an FPU (check __FPU_PRESENT)"
+ 111:Drivers/CMSIS/Include/core_cm0.h ****   #endif
+ 112:Drivers/CMSIS/Include/core_cm0.h **** 
+ 113:Drivers/CMSIS/Include/core_cm0.h **** #endif
+ 114:Drivers/CMSIS/Include/core_cm0.h **** 
+ 115:Drivers/CMSIS/Include/core_cm0.h **** #include "cmsis_compiler.h"               /* CMSIS compiler specific defines */
+ 116:Drivers/CMSIS/Include/core_cm0.h **** 
+ 117:Drivers/CMSIS/Include/core_cm0.h **** 
+ 118:Drivers/CMSIS/Include/core_cm0.h **** #ifdef __cplusplus
+ 119:Drivers/CMSIS/Include/core_cm0.h **** }
+ 120:Drivers/CMSIS/Include/core_cm0.h **** #endif
+ 121:Drivers/CMSIS/Include/core_cm0.h **** 
+ARM GAS  C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s 			page 5
+
+
+ 122:Drivers/CMSIS/Include/core_cm0.h **** #endif /* __CORE_CM0_H_GENERIC */
+ 123:Drivers/CMSIS/Include/core_cm0.h **** 
+ 124:Drivers/CMSIS/Include/core_cm0.h **** #ifndef __CMSIS_GENERIC
+ 125:Drivers/CMSIS/Include/core_cm0.h **** 
+ 126:Drivers/CMSIS/Include/core_cm0.h **** #ifndef __CORE_CM0_H_DEPENDANT
+ 127:Drivers/CMSIS/Include/core_cm0.h **** #define __CORE_CM0_H_DEPENDANT
+ 128:Drivers/CMSIS/Include/core_cm0.h **** 
+ 129:Drivers/CMSIS/Include/core_cm0.h **** #ifdef __cplusplus
+ 130:Drivers/CMSIS/Include/core_cm0.h ****  extern "C" {
+ 131:Drivers/CMSIS/Include/core_cm0.h **** #endif
+ 132:Drivers/CMSIS/Include/core_cm0.h **** 
+ 133:Drivers/CMSIS/Include/core_cm0.h **** /* check device defines and use defaults */
+ 134:Drivers/CMSIS/Include/core_cm0.h **** #if defined __CHECK_DEVICE_DEFINES
+ 135:Drivers/CMSIS/Include/core_cm0.h ****   #ifndef __CM0_REV
+ 136:Drivers/CMSIS/Include/core_cm0.h ****     #define __CM0_REV               0x0000U
+ 137:Drivers/CMSIS/Include/core_cm0.h ****     #warning "__CM0_REV not defined in device header file; using default!"
+ 138:Drivers/CMSIS/Include/core_cm0.h ****   #endif
+ 139:Drivers/CMSIS/Include/core_cm0.h **** 
+ 140:Drivers/CMSIS/Include/core_cm0.h ****   #ifndef __NVIC_PRIO_BITS
+ 141:Drivers/CMSIS/Include/core_cm0.h ****     #define __NVIC_PRIO_BITS          2U
+ 142:Drivers/CMSIS/Include/core_cm0.h ****     #warning "__NVIC_PRIO_BITS not defined in device header file; using default!"
+ 143:Drivers/CMSIS/Include/core_cm0.h ****   #endif
+ 144:Drivers/CMSIS/Include/core_cm0.h **** 
+ 145:Drivers/CMSIS/Include/core_cm0.h ****   #ifndef __Vendor_SysTickConfig
+ 146:Drivers/CMSIS/Include/core_cm0.h ****     #define __Vendor_SysTickConfig    0U
+ 147:Drivers/CMSIS/Include/core_cm0.h ****     #warning "__Vendor_SysTickConfig not defined in device header file; using default!"
+ 148:Drivers/CMSIS/Include/core_cm0.h ****   #endif
+ 149:Drivers/CMSIS/Include/core_cm0.h **** #endif
+ 150:Drivers/CMSIS/Include/core_cm0.h **** 
+ 151:Drivers/CMSIS/Include/core_cm0.h **** /* IO definitions (access restrictions to peripheral registers) */
+ 152:Drivers/CMSIS/Include/core_cm0.h **** /**
+ 153:Drivers/CMSIS/Include/core_cm0.h ****     \defgroup CMSIS_glob_defs CMSIS Global Defines
+ 154:Drivers/CMSIS/Include/core_cm0.h **** 
+ 155:Drivers/CMSIS/Include/core_cm0.h ****     <strong>IO Type Qualifiers</strong> are used
+ 156:Drivers/CMSIS/Include/core_cm0.h ****     \li to specify the access to peripheral variables.
+ 157:Drivers/CMSIS/Include/core_cm0.h ****     \li for automatic generation of peripheral register debug information.
+ 158:Drivers/CMSIS/Include/core_cm0.h **** */
+ 159:Drivers/CMSIS/Include/core_cm0.h **** #ifdef __cplusplus
+ 160:Drivers/CMSIS/Include/core_cm0.h ****   #define   __I     volatile             /*!< Defines 'read only' permissions */
+ 161:Drivers/CMSIS/Include/core_cm0.h **** #else
+ 162:Drivers/CMSIS/Include/core_cm0.h ****   #define   __I     volatile const       /*!< Defines 'read only' permissions */
+ 163:Drivers/CMSIS/Include/core_cm0.h **** #endif
+ 164:Drivers/CMSIS/Include/core_cm0.h **** #define     __O     volatile             /*!< Defines 'write only' permissions */
+ 165:Drivers/CMSIS/Include/core_cm0.h **** #define     __IO    volatile             /*!< Defines 'read / write' permissions */
+ 166:Drivers/CMSIS/Include/core_cm0.h **** 
+ 167:Drivers/CMSIS/Include/core_cm0.h **** /* following defines should be used for structure members */
+ 168:Drivers/CMSIS/Include/core_cm0.h **** #define     __IM     volatile const      /*! Defines 'read only' structure member permissions */
+ 169:Drivers/CMSIS/Include/core_cm0.h **** #define     __OM     volatile            /*! Defines 'write only' structure member permissions */
+ 170:Drivers/CMSIS/Include/core_cm0.h **** #define     __IOM    volatile            /*! Defines 'read / write' structure member permissions */
+ 171:Drivers/CMSIS/Include/core_cm0.h **** 
+ 172:Drivers/CMSIS/Include/core_cm0.h **** /*@} end of group Cortex_M0 */
+ 173:Drivers/CMSIS/Include/core_cm0.h **** 
+ 174:Drivers/CMSIS/Include/core_cm0.h **** 
+ 175:Drivers/CMSIS/Include/core_cm0.h **** 
+ 176:Drivers/CMSIS/Include/core_cm0.h **** /*******************************************************************************
+ 177:Drivers/CMSIS/Include/core_cm0.h ****  *                 Register Abstraction
+ 178:Drivers/CMSIS/Include/core_cm0.h ****   Core Register contain:
+ARM GAS  C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s 			page 6
+
+
+ 179:Drivers/CMSIS/Include/core_cm0.h ****   - Core Register
+ 180:Drivers/CMSIS/Include/core_cm0.h ****   - Core NVIC Register
+ 181:Drivers/CMSIS/Include/core_cm0.h ****   - Core SCB Register
+ 182:Drivers/CMSIS/Include/core_cm0.h ****   - Core SysTick Register
+ 183:Drivers/CMSIS/Include/core_cm0.h ****  ******************************************************************************/
+ 184:Drivers/CMSIS/Include/core_cm0.h **** /**
+ 185:Drivers/CMSIS/Include/core_cm0.h ****   \defgroup CMSIS_core_register Defines and Type Definitions
+ 186:Drivers/CMSIS/Include/core_cm0.h ****   \brief Type definitions and defines for Cortex-M processor based devices.
+ 187:Drivers/CMSIS/Include/core_cm0.h **** */
+ 188:Drivers/CMSIS/Include/core_cm0.h **** 
+ 189:Drivers/CMSIS/Include/core_cm0.h **** /**
+ 190:Drivers/CMSIS/Include/core_cm0.h ****   \ingroup    CMSIS_core_register
+ 191:Drivers/CMSIS/Include/core_cm0.h ****   \defgroup   CMSIS_CORE  Status and Control Registers
+ 192:Drivers/CMSIS/Include/core_cm0.h ****   \brief      Core Register type definitions.
+ 193:Drivers/CMSIS/Include/core_cm0.h ****   @{
+ 194:Drivers/CMSIS/Include/core_cm0.h ****  */
+ 195:Drivers/CMSIS/Include/core_cm0.h **** 
+ 196:Drivers/CMSIS/Include/core_cm0.h **** /**
+ 197:Drivers/CMSIS/Include/core_cm0.h ****   \brief  Union type to access the Application Program Status Register (APSR).
+ 198:Drivers/CMSIS/Include/core_cm0.h ****  */
+ 199:Drivers/CMSIS/Include/core_cm0.h **** typedef union
+ 200:Drivers/CMSIS/Include/core_cm0.h **** {
+ 201:Drivers/CMSIS/Include/core_cm0.h ****   struct
+ 202:Drivers/CMSIS/Include/core_cm0.h ****   {
+ 203:Drivers/CMSIS/Include/core_cm0.h ****     uint32_t _reserved0:28;              /*!< bit:  0..27  Reserved */
+ 204:Drivers/CMSIS/Include/core_cm0.h ****     uint32_t V:1;                        /*!< bit:     28  Overflow condition code flag */
+ 205:Drivers/CMSIS/Include/core_cm0.h ****     uint32_t C:1;                        /*!< bit:     29  Carry condition code flag */
+ 206:Drivers/CMSIS/Include/core_cm0.h ****     uint32_t Z:1;                        /*!< bit:     30  Zero condition code flag */
+ 207:Drivers/CMSIS/Include/core_cm0.h ****     uint32_t N:1;                        /*!< bit:     31  Negative condition code flag */
+ 208:Drivers/CMSIS/Include/core_cm0.h ****   } b;                                   /*!< Structure used for bit  access */
+ 209:Drivers/CMSIS/Include/core_cm0.h ****   uint32_t w;                            /*!< Type      used for word access */
+ 210:Drivers/CMSIS/Include/core_cm0.h **** } APSR_Type;
+ 211:Drivers/CMSIS/Include/core_cm0.h **** 
+ 212:Drivers/CMSIS/Include/core_cm0.h **** /* APSR Register Definitions */
+ 213:Drivers/CMSIS/Include/core_cm0.h **** #define APSR_N_Pos                         31U                                            /*!< APSR
+ 214:Drivers/CMSIS/Include/core_cm0.h **** #define APSR_N_Msk                         (1UL << APSR_N_Pos)                            /*!< APSR
+ 215:Drivers/CMSIS/Include/core_cm0.h **** 
+ 216:Drivers/CMSIS/Include/core_cm0.h **** #define APSR_Z_Pos                         30U                                            /*!< APSR
+ 217:Drivers/CMSIS/Include/core_cm0.h **** #define APSR_Z_Msk                         (1UL << APSR_Z_Pos)                            /*!< APSR
+ 218:Drivers/CMSIS/Include/core_cm0.h **** 
+ 219:Drivers/CMSIS/Include/core_cm0.h **** #define APSR_C_Pos                         29U                                            /*!< APSR
+ 220:Drivers/CMSIS/Include/core_cm0.h **** #define APSR_C_Msk                         (1UL << APSR_C_Pos)                            /*!< APSR
+ 221:Drivers/CMSIS/Include/core_cm0.h **** 
+ 222:Drivers/CMSIS/Include/core_cm0.h **** #define APSR_V_Pos                         28U                                            /*!< APSR
+ 223:Drivers/CMSIS/Include/core_cm0.h **** #define APSR_V_Msk                         (1UL << APSR_V_Pos)                            /*!< APSR
+ 224:Drivers/CMSIS/Include/core_cm0.h **** 
+ 225:Drivers/CMSIS/Include/core_cm0.h **** 
+ 226:Drivers/CMSIS/Include/core_cm0.h **** /**
+ 227:Drivers/CMSIS/Include/core_cm0.h ****   \brief  Union type to access the Interrupt Program Status Register (IPSR).
+ 228:Drivers/CMSIS/Include/core_cm0.h ****  */
+ 229:Drivers/CMSIS/Include/core_cm0.h **** typedef union
+ 230:Drivers/CMSIS/Include/core_cm0.h **** {
+ 231:Drivers/CMSIS/Include/core_cm0.h ****   struct
+ 232:Drivers/CMSIS/Include/core_cm0.h ****   {
+ 233:Drivers/CMSIS/Include/core_cm0.h ****     uint32_t ISR:9;                      /*!< bit:  0.. 8  Exception number */
+ 234:Drivers/CMSIS/Include/core_cm0.h ****     uint32_t _reserved0:23;              /*!< bit:  9..31  Reserved */
+ 235:Drivers/CMSIS/Include/core_cm0.h ****   } b;                                   /*!< Structure used for bit  access */
+ARM GAS  C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s 			page 7
+
+
+ 236:Drivers/CMSIS/Include/core_cm0.h ****   uint32_t w;                            /*!< Type      used for word access */
+ 237:Drivers/CMSIS/Include/core_cm0.h **** } IPSR_Type;
+ 238:Drivers/CMSIS/Include/core_cm0.h **** 
+ 239:Drivers/CMSIS/Include/core_cm0.h **** /* IPSR Register Definitions */
+ 240:Drivers/CMSIS/Include/core_cm0.h **** #define IPSR_ISR_Pos                        0U                                            /*!< IPSR
+ 241:Drivers/CMSIS/Include/core_cm0.h **** #define IPSR_ISR_Msk                       (0x1FFUL /*<< IPSR_ISR_Pos*/)                  /*!< IPSR
+ 242:Drivers/CMSIS/Include/core_cm0.h **** 
+ 243:Drivers/CMSIS/Include/core_cm0.h **** 
+ 244:Drivers/CMSIS/Include/core_cm0.h **** /**
+ 245:Drivers/CMSIS/Include/core_cm0.h ****   \brief  Union type to access the Special-Purpose Program Status Registers (xPSR).
+ 246:Drivers/CMSIS/Include/core_cm0.h ****  */
+ 247:Drivers/CMSIS/Include/core_cm0.h **** typedef union
+ 248:Drivers/CMSIS/Include/core_cm0.h **** {
+ 249:Drivers/CMSIS/Include/core_cm0.h ****   struct
+ 250:Drivers/CMSIS/Include/core_cm0.h ****   {
+ 251:Drivers/CMSIS/Include/core_cm0.h ****     uint32_t ISR:9;                      /*!< bit:  0.. 8  Exception number */
+ 252:Drivers/CMSIS/Include/core_cm0.h ****     uint32_t _reserved0:15;              /*!< bit:  9..23  Reserved */
+ 253:Drivers/CMSIS/Include/core_cm0.h ****     uint32_t T:1;                        /*!< bit:     24  Thumb bit        (read 0) */
+ 254:Drivers/CMSIS/Include/core_cm0.h ****     uint32_t _reserved1:3;               /*!< bit: 25..27  Reserved */
+ 255:Drivers/CMSIS/Include/core_cm0.h ****     uint32_t V:1;                        /*!< bit:     28  Overflow condition code flag */
+ 256:Drivers/CMSIS/Include/core_cm0.h ****     uint32_t C:1;                        /*!< bit:     29  Carry condition code flag */
+ 257:Drivers/CMSIS/Include/core_cm0.h ****     uint32_t Z:1;                        /*!< bit:     30  Zero condition code flag */
+ 258:Drivers/CMSIS/Include/core_cm0.h ****     uint32_t N:1;                        /*!< bit:     31  Negative condition code flag */
+ 259:Drivers/CMSIS/Include/core_cm0.h ****   } b;                                   /*!< Structure used for bit  access */
+ 260:Drivers/CMSIS/Include/core_cm0.h ****   uint32_t w;                            /*!< Type      used for word access */
+ 261:Drivers/CMSIS/Include/core_cm0.h **** } xPSR_Type;
+ 262:Drivers/CMSIS/Include/core_cm0.h **** 
+ 263:Drivers/CMSIS/Include/core_cm0.h **** /* xPSR Register Definitions */
+ 264:Drivers/CMSIS/Include/core_cm0.h **** #define xPSR_N_Pos                         31U                                            /*!< xPSR
+ 265:Drivers/CMSIS/Include/core_cm0.h **** #define xPSR_N_Msk                         (1UL << xPSR_N_Pos)                            /*!< xPSR
+ 266:Drivers/CMSIS/Include/core_cm0.h **** 
+ 267:Drivers/CMSIS/Include/core_cm0.h **** #define xPSR_Z_Pos                         30U                                            /*!< xPSR
+ 268:Drivers/CMSIS/Include/core_cm0.h **** #define xPSR_Z_Msk                         (1UL << xPSR_Z_Pos)                            /*!< xPSR
+ 269:Drivers/CMSIS/Include/core_cm0.h **** 
+ 270:Drivers/CMSIS/Include/core_cm0.h **** #define xPSR_C_Pos                         29U                                            /*!< xPSR
+ 271:Drivers/CMSIS/Include/core_cm0.h **** #define xPSR_C_Msk                         (1UL << xPSR_C_Pos)                            /*!< xPSR
+ 272:Drivers/CMSIS/Include/core_cm0.h **** 
+ 273:Drivers/CMSIS/Include/core_cm0.h **** #define xPSR_V_Pos                         28U                                            /*!< xPSR
+ 274:Drivers/CMSIS/Include/core_cm0.h **** #define xPSR_V_Msk                         (1UL << xPSR_V_Pos)                            /*!< xPSR
+ 275:Drivers/CMSIS/Include/core_cm0.h **** 
+ 276:Drivers/CMSIS/Include/core_cm0.h **** #define xPSR_T_Pos                         24U                                            /*!< xPSR
+ 277:Drivers/CMSIS/Include/core_cm0.h **** #define xPSR_T_Msk                         (1UL << xPSR_T_Pos)                            /*!< xPSR
+ 278:Drivers/CMSIS/Include/core_cm0.h **** 
+ 279:Drivers/CMSIS/Include/core_cm0.h **** #define xPSR_ISR_Pos                        0U                                            /*!< xPSR
+ 280:Drivers/CMSIS/Include/core_cm0.h **** #define xPSR_ISR_Msk                       (0x1FFUL /*<< xPSR_ISR_Pos*/)                  /*!< xPSR
+ 281:Drivers/CMSIS/Include/core_cm0.h **** 
+ 282:Drivers/CMSIS/Include/core_cm0.h **** 
+ 283:Drivers/CMSIS/Include/core_cm0.h **** /**
+ 284:Drivers/CMSIS/Include/core_cm0.h ****   \brief  Union type to access the Control Registers (CONTROL).
+ 285:Drivers/CMSIS/Include/core_cm0.h ****  */
+ 286:Drivers/CMSIS/Include/core_cm0.h **** typedef union
+ 287:Drivers/CMSIS/Include/core_cm0.h **** {
+ 288:Drivers/CMSIS/Include/core_cm0.h ****   struct
+ 289:Drivers/CMSIS/Include/core_cm0.h ****   {
+ 290:Drivers/CMSIS/Include/core_cm0.h ****     uint32_t _reserved0:1;               /*!< bit:      0  Reserved */
+ 291:Drivers/CMSIS/Include/core_cm0.h ****     uint32_t SPSEL:1;                    /*!< bit:      1  Stack to be used */
+ 292:Drivers/CMSIS/Include/core_cm0.h ****     uint32_t _reserved1:30;              /*!< bit:  2..31  Reserved */
+ARM GAS  C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s 			page 8
+
+
+ 293:Drivers/CMSIS/Include/core_cm0.h ****   } b;                                   /*!< Structure used for bit  access */
+ 294:Drivers/CMSIS/Include/core_cm0.h ****   uint32_t w;                            /*!< Type      used for word access */
+ 295:Drivers/CMSIS/Include/core_cm0.h **** } CONTROL_Type;
+ 296:Drivers/CMSIS/Include/core_cm0.h **** 
+ 297:Drivers/CMSIS/Include/core_cm0.h **** /* CONTROL Register Definitions */
+ 298:Drivers/CMSIS/Include/core_cm0.h **** #define CONTROL_SPSEL_Pos                   1U                                            /*!< CONT
+ 299:Drivers/CMSIS/Include/core_cm0.h **** #define CONTROL_SPSEL_Msk                  (1UL << CONTROL_SPSEL_Pos)                     /*!< CONT
+ 300:Drivers/CMSIS/Include/core_cm0.h **** 
+ 301:Drivers/CMSIS/Include/core_cm0.h **** /*@} end of group CMSIS_CORE */
+ 302:Drivers/CMSIS/Include/core_cm0.h **** 
+ 303:Drivers/CMSIS/Include/core_cm0.h **** 
+ 304:Drivers/CMSIS/Include/core_cm0.h **** /**
+ 305:Drivers/CMSIS/Include/core_cm0.h ****   \ingroup    CMSIS_core_register
+ 306:Drivers/CMSIS/Include/core_cm0.h ****   \defgroup   CMSIS_NVIC  Nested Vectored Interrupt Controller (NVIC)
+ 307:Drivers/CMSIS/Include/core_cm0.h ****   \brief      Type definitions for the NVIC Registers
+ 308:Drivers/CMSIS/Include/core_cm0.h ****   @{
+ 309:Drivers/CMSIS/Include/core_cm0.h ****  */
+ 310:Drivers/CMSIS/Include/core_cm0.h **** 
+ 311:Drivers/CMSIS/Include/core_cm0.h **** /**
+ 312:Drivers/CMSIS/Include/core_cm0.h ****   \brief  Structure type to access the Nested Vectored Interrupt Controller (NVIC).
+ 313:Drivers/CMSIS/Include/core_cm0.h ****  */
+ 314:Drivers/CMSIS/Include/core_cm0.h **** typedef struct
+ 315:Drivers/CMSIS/Include/core_cm0.h **** {
+ 316:Drivers/CMSIS/Include/core_cm0.h ****   __IOM uint32_t ISER[1U];               /*!< Offset: 0x000 (R/W)  Interrupt Set Enable Register */
+ 317:Drivers/CMSIS/Include/core_cm0.h ****         uint32_t RESERVED0[31U];
+ 318:Drivers/CMSIS/Include/core_cm0.h ****   __IOM uint32_t ICER[1U];               /*!< Offset: 0x080 (R/W)  Interrupt Clear Enable Register 
+ 319:Drivers/CMSIS/Include/core_cm0.h ****         uint32_t RSERVED1[31U];
+ 320:Drivers/CMSIS/Include/core_cm0.h ****   __IOM uint32_t ISPR[1U];               /*!< Offset: 0x100 (R/W)  Interrupt Set Pending Register *
+ 321:Drivers/CMSIS/Include/core_cm0.h ****         uint32_t RESERVED2[31U];
+ 322:Drivers/CMSIS/Include/core_cm0.h ****   __IOM uint32_t ICPR[1U];               /*!< Offset: 0x180 (R/W)  Interrupt Clear Pending Register
+ 323:Drivers/CMSIS/Include/core_cm0.h ****         uint32_t RESERVED3[31U];
+ 324:Drivers/CMSIS/Include/core_cm0.h ****         uint32_t RESERVED4[64U];
+ 325:Drivers/CMSIS/Include/core_cm0.h ****   __IOM uint32_t IP[8U];                 /*!< Offset: 0x300 (R/W)  Interrupt Priority Register */
+ 326:Drivers/CMSIS/Include/core_cm0.h **** }  NVIC_Type;
+ 327:Drivers/CMSIS/Include/core_cm0.h **** 
+ 328:Drivers/CMSIS/Include/core_cm0.h **** /*@} end of group CMSIS_NVIC */
+ 329:Drivers/CMSIS/Include/core_cm0.h **** 
+ 330:Drivers/CMSIS/Include/core_cm0.h **** 
+ 331:Drivers/CMSIS/Include/core_cm0.h **** /**
+ 332:Drivers/CMSIS/Include/core_cm0.h ****   \ingroup  CMSIS_core_register
+ 333:Drivers/CMSIS/Include/core_cm0.h ****   \defgroup CMSIS_SCB     System Control Block (SCB)
+ 334:Drivers/CMSIS/Include/core_cm0.h ****   \brief    Type definitions for the System Control Block Registers
+ 335:Drivers/CMSIS/Include/core_cm0.h ****   @{
+ 336:Drivers/CMSIS/Include/core_cm0.h ****  */
+ 337:Drivers/CMSIS/Include/core_cm0.h **** 
+ 338:Drivers/CMSIS/Include/core_cm0.h **** /**
+ 339:Drivers/CMSIS/Include/core_cm0.h ****   \brief  Structure type to access the System Control Block (SCB).
+ 340:Drivers/CMSIS/Include/core_cm0.h ****  */
+ 341:Drivers/CMSIS/Include/core_cm0.h **** typedef struct
+ 342:Drivers/CMSIS/Include/core_cm0.h **** {
+ 343:Drivers/CMSIS/Include/core_cm0.h ****   __IM  uint32_t CPUID;                  /*!< Offset: 0x000 (R/ )  CPUID Base Register */
+ 344:Drivers/CMSIS/Include/core_cm0.h ****   __IOM uint32_t ICSR;                   /*!< Offset: 0x004 (R/W)  Interrupt Control and State Regi
+ 345:Drivers/CMSIS/Include/core_cm0.h ****         uint32_t RESERVED0;
+ 346:Drivers/CMSIS/Include/core_cm0.h ****   __IOM uint32_t AIRCR;                  /*!< Offset: 0x00C (R/W)  Application Interrupt and Reset 
+ 347:Drivers/CMSIS/Include/core_cm0.h ****   __IOM uint32_t SCR;                    /*!< Offset: 0x010 (R/W)  System Control Register */
+ 348:Drivers/CMSIS/Include/core_cm0.h ****   __IOM uint32_t CCR;                    /*!< Offset: 0x014 (R/W)  Configuration Control Register *
+ 349:Drivers/CMSIS/Include/core_cm0.h ****         uint32_t RESERVED1;
+ARM GAS  C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s 			page 9
+
+
+ 350:Drivers/CMSIS/Include/core_cm0.h ****   __IOM uint32_t SHP[2U];                /*!< Offset: 0x01C (R/W)  System Handlers Priority Registe
+ 351:Drivers/CMSIS/Include/core_cm0.h ****   __IOM uint32_t SHCSR;                  /*!< Offset: 0x024 (R/W)  System Handler Control and State
+ 352:Drivers/CMSIS/Include/core_cm0.h **** } SCB_Type;
+ 353:Drivers/CMSIS/Include/core_cm0.h **** 
+ 354:Drivers/CMSIS/Include/core_cm0.h **** /* SCB CPUID Register Definitions */
+ 355:Drivers/CMSIS/Include/core_cm0.h **** #define SCB_CPUID_IMPLEMENTER_Pos          24U                                            /*!< SCB 
+ 356:Drivers/CMSIS/Include/core_cm0.h **** #define SCB_CPUID_IMPLEMENTER_Msk          (0xFFUL << SCB_CPUID_IMPLEMENTER_Pos)          /*!< SCB 
+ 357:Drivers/CMSIS/Include/core_cm0.h **** 
+ 358:Drivers/CMSIS/Include/core_cm0.h **** #define SCB_CPUID_VARIANT_Pos              20U                                            /*!< SCB 
+ 359:Drivers/CMSIS/Include/core_cm0.h **** #define SCB_CPUID_VARIANT_Msk              (0xFUL << SCB_CPUID_VARIANT_Pos)               /*!< SCB 
+ 360:Drivers/CMSIS/Include/core_cm0.h **** 
+ 361:Drivers/CMSIS/Include/core_cm0.h **** #define SCB_CPUID_ARCHITECTURE_Pos         16U                                            /*!< SCB 
+ 362:Drivers/CMSIS/Include/core_cm0.h **** #define SCB_CPUID_ARCHITECTURE_Msk         (0xFUL << SCB_CPUID_ARCHITECTURE_Pos)          /*!< SCB 
+ 363:Drivers/CMSIS/Include/core_cm0.h **** 
+ 364:Drivers/CMSIS/Include/core_cm0.h **** #define SCB_CPUID_PARTNO_Pos                4U                                            /*!< SCB 
+ 365:Drivers/CMSIS/Include/core_cm0.h **** #define SCB_CPUID_PARTNO_Msk               (0xFFFUL << SCB_CPUID_PARTNO_Pos)              /*!< SCB 
+ 366:Drivers/CMSIS/Include/core_cm0.h **** 
+ 367:Drivers/CMSIS/Include/core_cm0.h **** #define SCB_CPUID_REVISION_Pos              0U                                            /*!< SCB 
+ 368:Drivers/CMSIS/Include/core_cm0.h **** #define SCB_CPUID_REVISION_Msk             (0xFUL /*<< SCB_CPUID_REVISION_Pos*/)          /*!< SCB 
+ 369:Drivers/CMSIS/Include/core_cm0.h **** 
+ 370:Drivers/CMSIS/Include/core_cm0.h **** /* SCB Interrupt Control State Register Definitions */
+ 371:Drivers/CMSIS/Include/core_cm0.h **** #define SCB_ICSR_NMIPENDSET_Pos            31U                                            /*!< SCB 
+ 372:Drivers/CMSIS/Include/core_cm0.h **** #define SCB_ICSR_NMIPENDSET_Msk            (1UL << SCB_ICSR_NMIPENDSET_Pos)               /*!< SCB 
+ 373:Drivers/CMSIS/Include/core_cm0.h **** 
+ 374:Drivers/CMSIS/Include/core_cm0.h **** #define SCB_ICSR_PENDSVSET_Pos             28U                                            /*!< SCB 
+ 375:Drivers/CMSIS/Include/core_cm0.h **** #define SCB_ICSR_PENDSVSET_Msk             (1UL << SCB_ICSR_PENDSVSET_Pos)                /*!< SCB 
+ 376:Drivers/CMSIS/Include/core_cm0.h **** 
+ 377:Drivers/CMSIS/Include/core_cm0.h **** #define SCB_ICSR_PENDSVCLR_Pos             27U                                            /*!< SCB 
+ 378:Drivers/CMSIS/Include/core_cm0.h **** #define SCB_ICSR_PENDSVCLR_Msk             (1UL << SCB_ICSR_PENDSVCLR_Pos)                /*!< SCB 
+ 379:Drivers/CMSIS/Include/core_cm0.h **** 
+ 380:Drivers/CMSIS/Include/core_cm0.h **** #define SCB_ICSR_PENDSTSET_Pos             26U                                            /*!< SCB 
+ 381:Drivers/CMSIS/Include/core_cm0.h **** #define SCB_ICSR_PENDSTSET_Msk             (1UL << SCB_ICSR_PENDSTSET_Pos)                /*!< SCB 
+ 382:Drivers/CMSIS/Include/core_cm0.h **** 
+ 383:Drivers/CMSIS/Include/core_cm0.h **** #define SCB_ICSR_PENDSTCLR_Pos             25U                                            /*!< SCB 
+ 384:Drivers/CMSIS/Include/core_cm0.h **** #define SCB_ICSR_PENDSTCLR_Msk             (1UL << SCB_ICSR_PENDSTCLR_Pos)                /*!< SCB 
+ 385:Drivers/CMSIS/Include/core_cm0.h **** 
+ 386:Drivers/CMSIS/Include/core_cm0.h **** #define SCB_ICSR_ISRPREEMPT_Pos            23U                                            /*!< SCB 
+ 387:Drivers/CMSIS/Include/core_cm0.h **** #define SCB_ICSR_ISRPREEMPT_Msk            (1UL << SCB_ICSR_ISRPREEMPT_Pos)               /*!< SCB 
+ 388:Drivers/CMSIS/Include/core_cm0.h **** 
+ 389:Drivers/CMSIS/Include/core_cm0.h **** #define SCB_ICSR_ISRPENDING_Pos            22U                                            /*!< SCB 
+ 390:Drivers/CMSIS/Include/core_cm0.h **** #define SCB_ICSR_ISRPENDING_Msk            (1UL << SCB_ICSR_ISRPENDING_Pos)               /*!< SCB 
+ 391:Drivers/CMSIS/Include/core_cm0.h **** 
+ 392:Drivers/CMSIS/Include/core_cm0.h **** #define SCB_ICSR_VECTPENDING_Pos           12U                                            /*!< SCB 
+ 393:Drivers/CMSIS/Include/core_cm0.h **** #define SCB_ICSR_VECTPENDING_Msk           (0x1FFUL << SCB_ICSR_VECTPENDING_Pos)          /*!< SCB 
+ 394:Drivers/CMSIS/Include/core_cm0.h **** 
+ 395:Drivers/CMSIS/Include/core_cm0.h **** #define SCB_ICSR_VECTACTIVE_Pos             0U                                            /*!< SCB 
+ 396:Drivers/CMSIS/Include/core_cm0.h **** #define SCB_ICSR_VECTACTIVE_Msk            (0x1FFUL /*<< SCB_ICSR_VECTACTIVE_Pos*/)       /*!< SCB 
+ 397:Drivers/CMSIS/Include/core_cm0.h **** 
+ 398:Drivers/CMSIS/Include/core_cm0.h **** /* SCB Application Interrupt and Reset Control Register Definitions */
+ 399:Drivers/CMSIS/Include/core_cm0.h **** #define SCB_AIRCR_VECTKEY_Pos              16U                                            /*!< SCB 
+ 400:Drivers/CMSIS/Include/core_cm0.h **** #define SCB_AIRCR_VECTKEY_Msk              (0xFFFFUL << SCB_AIRCR_VECTKEY_Pos)            /*!< SCB 
+ 401:Drivers/CMSIS/Include/core_cm0.h **** 
+ 402:Drivers/CMSIS/Include/core_cm0.h **** #define SCB_AIRCR_VECTKEYSTAT_Pos          16U                                            /*!< SCB 
+ 403:Drivers/CMSIS/Include/core_cm0.h **** #define SCB_AIRCR_VECTKEYSTAT_Msk          (0xFFFFUL << SCB_AIRCR_VECTKEYSTAT_Pos)        /*!< SCB 
+ 404:Drivers/CMSIS/Include/core_cm0.h **** 
+ 405:Drivers/CMSIS/Include/core_cm0.h **** #define SCB_AIRCR_ENDIANESS_Pos            15U                                            /*!< SCB 
+ 406:Drivers/CMSIS/Include/core_cm0.h **** #define SCB_AIRCR_ENDIANESS_Msk            (1UL << SCB_AIRCR_ENDIANESS_Pos)               /*!< SCB 
+ARM GAS  C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s 			page 10
+
+
+ 407:Drivers/CMSIS/Include/core_cm0.h **** 
+ 408:Drivers/CMSIS/Include/core_cm0.h **** #define SCB_AIRCR_SYSRESETREQ_Pos           2U                                            /*!< SCB 
+ 409:Drivers/CMSIS/Include/core_cm0.h **** #define SCB_AIRCR_SYSRESETREQ_Msk          (1UL << SCB_AIRCR_SYSRESETREQ_Pos)             /*!< SCB 
+ 410:Drivers/CMSIS/Include/core_cm0.h **** 
+ 411:Drivers/CMSIS/Include/core_cm0.h **** #define SCB_AIRCR_VECTCLRACTIVE_Pos         1U                                            /*!< SCB 
+ 412:Drivers/CMSIS/Include/core_cm0.h **** #define SCB_AIRCR_VECTCLRACTIVE_Msk        (1UL << SCB_AIRCR_VECTCLRACTIVE_Pos)           /*!< SCB 
+ 413:Drivers/CMSIS/Include/core_cm0.h **** 
+ 414:Drivers/CMSIS/Include/core_cm0.h **** /* SCB System Control Register Definitions */
+ 415:Drivers/CMSIS/Include/core_cm0.h **** #define SCB_SCR_SEVONPEND_Pos               4U                                            /*!< SCB 
+ 416:Drivers/CMSIS/Include/core_cm0.h **** #define SCB_SCR_SEVONPEND_Msk              (1UL << SCB_SCR_SEVONPEND_Pos)                 /*!< SCB 
+ 417:Drivers/CMSIS/Include/core_cm0.h **** 
+ 418:Drivers/CMSIS/Include/core_cm0.h **** #define SCB_SCR_SLEEPDEEP_Pos               2U                                            /*!< SCB 
+ 419:Drivers/CMSIS/Include/core_cm0.h **** #define SCB_SCR_SLEEPDEEP_Msk              (1UL << SCB_SCR_SLEEPDEEP_Pos)                 /*!< SCB 
+ 420:Drivers/CMSIS/Include/core_cm0.h **** 
+ 421:Drivers/CMSIS/Include/core_cm0.h **** #define SCB_SCR_SLEEPONEXIT_Pos             1U                                            /*!< SCB 
+ 422:Drivers/CMSIS/Include/core_cm0.h **** #define SCB_SCR_SLEEPONEXIT_Msk            (1UL << SCB_SCR_SLEEPONEXIT_Pos)               /*!< SCB 
+ 423:Drivers/CMSIS/Include/core_cm0.h **** 
+ 424:Drivers/CMSIS/Include/core_cm0.h **** /* SCB Configuration Control Register Definitions */
+ 425:Drivers/CMSIS/Include/core_cm0.h **** #define SCB_CCR_STKALIGN_Pos                9U                                            /*!< SCB 
+ 426:Drivers/CMSIS/Include/core_cm0.h **** #define SCB_CCR_STKALIGN_Msk               (1UL << SCB_CCR_STKALIGN_Pos)                  /*!< SCB 
+ 427:Drivers/CMSIS/Include/core_cm0.h **** 
+ 428:Drivers/CMSIS/Include/core_cm0.h **** #define SCB_CCR_UNALIGN_TRP_Pos             3U                                            /*!< SCB 
+ 429:Drivers/CMSIS/Include/core_cm0.h **** #define SCB_CCR_UNALIGN_TRP_Msk            (1UL << SCB_CCR_UNALIGN_TRP_Pos)               /*!< SCB 
+ 430:Drivers/CMSIS/Include/core_cm0.h **** 
+ 431:Drivers/CMSIS/Include/core_cm0.h **** /* SCB System Handler Control and State Register Definitions */
+ 432:Drivers/CMSIS/Include/core_cm0.h **** #define SCB_SHCSR_SVCALLPENDED_Pos         15U                                            /*!< SCB 
+ 433:Drivers/CMSIS/Include/core_cm0.h **** #define SCB_SHCSR_SVCALLPENDED_Msk         (1UL << SCB_SHCSR_SVCALLPENDED_Pos)            /*!< SCB 
+ 434:Drivers/CMSIS/Include/core_cm0.h **** 
+ 435:Drivers/CMSIS/Include/core_cm0.h **** /*@} end of group CMSIS_SCB */
+ 436:Drivers/CMSIS/Include/core_cm0.h **** 
+ 437:Drivers/CMSIS/Include/core_cm0.h **** 
+ 438:Drivers/CMSIS/Include/core_cm0.h **** /**
+ 439:Drivers/CMSIS/Include/core_cm0.h ****   \ingroup  CMSIS_core_register
+ 440:Drivers/CMSIS/Include/core_cm0.h ****   \defgroup CMSIS_SysTick     System Tick Timer (SysTick)
+ 441:Drivers/CMSIS/Include/core_cm0.h ****   \brief    Type definitions for the System Timer Registers.
+ 442:Drivers/CMSIS/Include/core_cm0.h ****   @{
+ 443:Drivers/CMSIS/Include/core_cm0.h ****  */
+ 444:Drivers/CMSIS/Include/core_cm0.h **** 
+ 445:Drivers/CMSIS/Include/core_cm0.h **** /**
+ 446:Drivers/CMSIS/Include/core_cm0.h ****   \brief  Structure type to access the System Timer (SysTick).
+ 447:Drivers/CMSIS/Include/core_cm0.h ****  */
+ 448:Drivers/CMSIS/Include/core_cm0.h **** typedef struct
+ 449:Drivers/CMSIS/Include/core_cm0.h **** {
+ 450:Drivers/CMSIS/Include/core_cm0.h ****   __IOM uint32_t CTRL;                   /*!< Offset: 0x000 (R/W)  SysTick Control and Status Regis
+ 451:Drivers/CMSIS/Include/core_cm0.h ****   __IOM uint32_t LOAD;                   /*!< Offset: 0x004 (R/W)  SysTick Reload Value Register */
+ 452:Drivers/CMSIS/Include/core_cm0.h ****   __IOM uint32_t VAL;                    /*!< Offset: 0x008 (R/W)  SysTick Current Value Register *
+ 453:Drivers/CMSIS/Include/core_cm0.h ****   __IM  uint32_t CALIB;                  /*!< Offset: 0x00C (R/ )  SysTick Calibration Register */
+ 454:Drivers/CMSIS/Include/core_cm0.h **** } SysTick_Type;
+ 455:Drivers/CMSIS/Include/core_cm0.h **** 
+ 456:Drivers/CMSIS/Include/core_cm0.h **** /* SysTick Control / Status Register Definitions */
+ 457:Drivers/CMSIS/Include/core_cm0.h **** #define SysTick_CTRL_COUNTFLAG_Pos         16U                                            /*!< SysT
+ 458:Drivers/CMSIS/Include/core_cm0.h **** #define SysTick_CTRL_COUNTFLAG_Msk         (1UL << SysTick_CTRL_COUNTFLAG_Pos)            /*!< SysT
+ 459:Drivers/CMSIS/Include/core_cm0.h **** 
+ 460:Drivers/CMSIS/Include/core_cm0.h **** #define SysTick_CTRL_CLKSOURCE_Pos          2U                                            /*!< SysT
+ 461:Drivers/CMSIS/Include/core_cm0.h **** #define SysTick_CTRL_CLKSOURCE_Msk         (1UL << SysTick_CTRL_CLKSOURCE_Pos)            /*!< SysT
+ 462:Drivers/CMSIS/Include/core_cm0.h **** 
+ 463:Drivers/CMSIS/Include/core_cm0.h **** #define SysTick_CTRL_TICKINT_Pos            1U                                            /*!< SysT
+ARM GAS  C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s 			page 11
+
+
+ 464:Drivers/CMSIS/Include/core_cm0.h **** #define SysTick_CTRL_TICKINT_Msk           (1UL << SysTick_CTRL_TICKINT_Pos)              /*!< SysT
+ 465:Drivers/CMSIS/Include/core_cm0.h **** 
+ 466:Drivers/CMSIS/Include/core_cm0.h **** #define SysTick_CTRL_ENABLE_Pos             0U                                            /*!< SysT
+ 467:Drivers/CMSIS/Include/core_cm0.h **** #define SysTick_CTRL_ENABLE_Msk            (1UL /*<< SysTick_CTRL_ENABLE_Pos*/)           /*!< SysT
+ 468:Drivers/CMSIS/Include/core_cm0.h **** 
+ 469:Drivers/CMSIS/Include/core_cm0.h **** /* SysTick Reload Register Definitions */
+ 470:Drivers/CMSIS/Include/core_cm0.h **** #define SysTick_LOAD_RELOAD_Pos             0U                                            /*!< SysT
+ 471:Drivers/CMSIS/Include/core_cm0.h **** #define SysTick_LOAD_RELOAD_Msk            (0xFFFFFFUL /*<< SysTick_LOAD_RELOAD_Pos*/)    /*!< SysT
+ 472:Drivers/CMSIS/Include/core_cm0.h **** 
+ 473:Drivers/CMSIS/Include/core_cm0.h **** /* SysTick Current Register Definitions */
+ 474:Drivers/CMSIS/Include/core_cm0.h **** #define SysTick_VAL_CURRENT_Pos             0U                                            /*!< SysT
+ 475:Drivers/CMSIS/Include/core_cm0.h **** #define SysTick_VAL_CURRENT_Msk            (0xFFFFFFUL /*<< SysTick_VAL_CURRENT_Pos*/)    /*!< SysT
+ 476:Drivers/CMSIS/Include/core_cm0.h **** 
+ 477:Drivers/CMSIS/Include/core_cm0.h **** /* SysTick Calibration Register Definitions */
+ 478:Drivers/CMSIS/Include/core_cm0.h **** #define SysTick_CALIB_NOREF_Pos            31U                                            /*!< SysT
+ 479:Drivers/CMSIS/Include/core_cm0.h **** #define SysTick_CALIB_NOREF_Msk            (1UL << SysTick_CALIB_NOREF_Pos)               /*!< SysT
+ 480:Drivers/CMSIS/Include/core_cm0.h **** 
+ 481:Drivers/CMSIS/Include/core_cm0.h **** #define SysTick_CALIB_SKEW_Pos             30U                                            /*!< SysT
+ 482:Drivers/CMSIS/Include/core_cm0.h **** #define SysTick_CALIB_SKEW_Msk             (1UL << SysTick_CALIB_SKEW_Pos)                /*!< SysT
+ 483:Drivers/CMSIS/Include/core_cm0.h **** 
+ 484:Drivers/CMSIS/Include/core_cm0.h **** #define SysTick_CALIB_TENMS_Pos             0U                                            /*!< SysT
+ 485:Drivers/CMSIS/Include/core_cm0.h **** #define SysTick_CALIB_TENMS_Msk            (0xFFFFFFUL /*<< SysTick_CALIB_TENMS_Pos*/)    /*!< SysT
+ 486:Drivers/CMSIS/Include/core_cm0.h **** 
+ 487:Drivers/CMSIS/Include/core_cm0.h **** /*@} end of group CMSIS_SysTick */
+ 488:Drivers/CMSIS/Include/core_cm0.h **** 
+ 489:Drivers/CMSIS/Include/core_cm0.h **** 
+ 490:Drivers/CMSIS/Include/core_cm0.h **** /**
+ 491:Drivers/CMSIS/Include/core_cm0.h ****   \ingroup  CMSIS_core_register
+ 492:Drivers/CMSIS/Include/core_cm0.h ****   \defgroup CMSIS_CoreDebug       Core Debug Registers (CoreDebug)
+ 493:Drivers/CMSIS/Include/core_cm0.h ****   \brief    Cortex-M0 Core Debug Registers (DCB registers, SHCSR, and DFSR) are only accessible ove
+ 494:Drivers/CMSIS/Include/core_cm0.h ****             Therefore they are not covered by the Cortex-M0 header file.
+ 495:Drivers/CMSIS/Include/core_cm0.h ****   @{
+ 496:Drivers/CMSIS/Include/core_cm0.h ****  */
+ 497:Drivers/CMSIS/Include/core_cm0.h **** /*@} end of group CMSIS_CoreDebug */
+ 498:Drivers/CMSIS/Include/core_cm0.h **** 
+ 499:Drivers/CMSIS/Include/core_cm0.h **** 
+ 500:Drivers/CMSIS/Include/core_cm0.h **** /**
+ 501:Drivers/CMSIS/Include/core_cm0.h ****   \ingroup    CMSIS_core_register
+ 502:Drivers/CMSIS/Include/core_cm0.h ****   \defgroup   CMSIS_core_bitfield     Core register bit field macros
+ 503:Drivers/CMSIS/Include/core_cm0.h ****   \brief      Macros for use with bit field definitions (xxx_Pos, xxx_Msk).
+ 504:Drivers/CMSIS/Include/core_cm0.h ****   @{
+ 505:Drivers/CMSIS/Include/core_cm0.h ****  */
+ 506:Drivers/CMSIS/Include/core_cm0.h **** 
+ 507:Drivers/CMSIS/Include/core_cm0.h **** /**
+ 508:Drivers/CMSIS/Include/core_cm0.h ****   \brief   Mask and shift a bit field value for use in a register bit range.
+ 509:Drivers/CMSIS/Include/core_cm0.h ****   \param[in] field  Name of the register bit field.
+ 510:Drivers/CMSIS/Include/core_cm0.h ****   \param[in] value  Value of the bit field. This parameter is interpreted as an uint32_t type.
+ 511:Drivers/CMSIS/Include/core_cm0.h ****   \return           Masked and shifted value.
+ 512:Drivers/CMSIS/Include/core_cm0.h **** */
+ 513:Drivers/CMSIS/Include/core_cm0.h **** #define _VAL2FLD(field, value)    (((uint32_t)(value) << field ## _Pos) & field ## _Msk)
+ 514:Drivers/CMSIS/Include/core_cm0.h **** 
+ 515:Drivers/CMSIS/Include/core_cm0.h **** /**
+ 516:Drivers/CMSIS/Include/core_cm0.h ****   \brief     Mask and shift a register value to extract a bit filed value.
+ 517:Drivers/CMSIS/Include/core_cm0.h ****   \param[in] field  Name of the register bit field.
+ 518:Drivers/CMSIS/Include/core_cm0.h ****   \param[in] value  Value of register. This parameter is interpreted as an uint32_t type.
+ 519:Drivers/CMSIS/Include/core_cm0.h ****   \return           Masked and shifted bit field value.
+ 520:Drivers/CMSIS/Include/core_cm0.h **** */
+ARM GAS  C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s 			page 12
+
+
+ 521:Drivers/CMSIS/Include/core_cm0.h **** #define _FLD2VAL(field, value)    (((uint32_t)(value) & field ## _Msk) >> field ## _Pos)
+ 522:Drivers/CMSIS/Include/core_cm0.h **** 
+ 523:Drivers/CMSIS/Include/core_cm0.h **** /*@} end of group CMSIS_core_bitfield */
+ 524:Drivers/CMSIS/Include/core_cm0.h **** 
+ 525:Drivers/CMSIS/Include/core_cm0.h **** 
+ 526:Drivers/CMSIS/Include/core_cm0.h **** /**
+ 527:Drivers/CMSIS/Include/core_cm0.h ****   \ingroup    CMSIS_core_register
+ 528:Drivers/CMSIS/Include/core_cm0.h ****   \defgroup   CMSIS_core_base     Core Definitions
+ 529:Drivers/CMSIS/Include/core_cm0.h ****   \brief      Definitions for base addresses, unions, and structures.
+ 530:Drivers/CMSIS/Include/core_cm0.h ****   @{
+ 531:Drivers/CMSIS/Include/core_cm0.h ****  */
+ 532:Drivers/CMSIS/Include/core_cm0.h **** 
+ 533:Drivers/CMSIS/Include/core_cm0.h **** /* Memory mapping of Core Hardware */
+ 534:Drivers/CMSIS/Include/core_cm0.h **** #define SCS_BASE            (0xE000E000UL)                            /*!< System Control Space Bas
+ 535:Drivers/CMSIS/Include/core_cm0.h **** #define SysTick_BASE        (SCS_BASE +  0x0010UL)                    /*!< SysTick Base Address */
+ 536:Drivers/CMSIS/Include/core_cm0.h **** #define NVIC_BASE           (SCS_BASE +  0x0100UL)                    /*!< NVIC Base Address */
+ 537:Drivers/CMSIS/Include/core_cm0.h **** #define SCB_BASE            (SCS_BASE +  0x0D00UL)                    /*!< System Control Block Bas
+ 538:Drivers/CMSIS/Include/core_cm0.h **** 
+ 539:Drivers/CMSIS/Include/core_cm0.h **** #define SCB                 ((SCB_Type       *)     SCB_BASE      )   /*!< SCB configuration struct
+ 540:Drivers/CMSIS/Include/core_cm0.h **** #define SysTick             ((SysTick_Type   *)     SysTick_BASE  )   /*!< SysTick configuration st
+ 541:Drivers/CMSIS/Include/core_cm0.h **** #define NVIC                ((NVIC_Type      *)     NVIC_BASE     )   /*!< NVIC configuration struc
+ 542:Drivers/CMSIS/Include/core_cm0.h **** 
+ 543:Drivers/CMSIS/Include/core_cm0.h **** 
+ 544:Drivers/CMSIS/Include/core_cm0.h **** /*@} */
+ 545:Drivers/CMSIS/Include/core_cm0.h **** 
+ 546:Drivers/CMSIS/Include/core_cm0.h **** 
+ 547:Drivers/CMSIS/Include/core_cm0.h **** 
+ 548:Drivers/CMSIS/Include/core_cm0.h **** /*******************************************************************************
+ 549:Drivers/CMSIS/Include/core_cm0.h ****  *                Hardware Abstraction Layer
+ 550:Drivers/CMSIS/Include/core_cm0.h ****   Core Function Interface contains:
+ 551:Drivers/CMSIS/Include/core_cm0.h ****   - Core NVIC Functions
+ 552:Drivers/CMSIS/Include/core_cm0.h ****   - Core SysTick Functions
+ 553:Drivers/CMSIS/Include/core_cm0.h ****   - Core Register Access Functions
+ 554:Drivers/CMSIS/Include/core_cm0.h ****  ******************************************************************************/
+ 555:Drivers/CMSIS/Include/core_cm0.h **** /**
+ 556:Drivers/CMSIS/Include/core_cm0.h ****   \defgroup CMSIS_Core_FunctionInterface Functions and Instructions Reference
+ 557:Drivers/CMSIS/Include/core_cm0.h **** */
+ 558:Drivers/CMSIS/Include/core_cm0.h **** 
+ 559:Drivers/CMSIS/Include/core_cm0.h **** 
+ 560:Drivers/CMSIS/Include/core_cm0.h **** 
+ 561:Drivers/CMSIS/Include/core_cm0.h **** /* ##########################   NVIC functions  #################################### */
+ 562:Drivers/CMSIS/Include/core_cm0.h **** /**
+ 563:Drivers/CMSIS/Include/core_cm0.h ****   \ingroup  CMSIS_Core_FunctionInterface
+ 564:Drivers/CMSIS/Include/core_cm0.h ****   \defgroup CMSIS_Core_NVICFunctions NVIC Functions
+ 565:Drivers/CMSIS/Include/core_cm0.h ****   \brief    Functions that manage interrupts and exceptions via the NVIC.
+ 566:Drivers/CMSIS/Include/core_cm0.h ****   @{
+ 567:Drivers/CMSIS/Include/core_cm0.h ****  */
+ 568:Drivers/CMSIS/Include/core_cm0.h **** 
+ 569:Drivers/CMSIS/Include/core_cm0.h **** #ifdef CMSIS_NVIC_VIRTUAL
+ 570:Drivers/CMSIS/Include/core_cm0.h ****   #ifndef CMSIS_NVIC_VIRTUAL_HEADER_FILE
+ 571:Drivers/CMSIS/Include/core_cm0.h ****     #define CMSIS_NVIC_VIRTUAL_HEADER_FILE "cmsis_nvic_virtual.h"
+ 572:Drivers/CMSIS/Include/core_cm0.h ****   #endif
+ 573:Drivers/CMSIS/Include/core_cm0.h ****   #include CMSIS_NVIC_VIRTUAL_HEADER_FILE
+ 574:Drivers/CMSIS/Include/core_cm0.h **** #else
+ 575:Drivers/CMSIS/Include/core_cm0.h ****   #define NVIC_SetPriorityGrouping    __NVIC_SetPriorityGrouping
+ 576:Drivers/CMSIS/Include/core_cm0.h ****   #define NVIC_GetPriorityGrouping    __NVIC_GetPriorityGrouping
+ 577:Drivers/CMSIS/Include/core_cm0.h ****   #define NVIC_EnableIRQ              __NVIC_EnableIRQ
+ARM GAS  C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s 			page 13
+
+
+ 578:Drivers/CMSIS/Include/core_cm0.h ****   #define NVIC_GetEnableIRQ           __NVIC_GetEnableIRQ
+ 579:Drivers/CMSIS/Include/core_cm0.h ****   #define NVIC_DisableIRQ             __NVIC_DisableIRQ
+ 580:Drivers/CMSIS/Include/core_cm0.h ****   #define NVIC_GetPendingIRQ          __NVIC_GetPendingIRQ
+ 581:Drivers/CMSIS/Include/core_cm0.h ****   #define NVIC_SetPendingIRQ          __NVIC_SetPendingIRQ
+ 582:Drivers/CMSIS/Include/core_cm0.h ****   #define NVIC_ClearPendingIRQ        __NVIC_ClearPendingIRQ
+ 583:Drivers/CMSIS/Include/core_cm0.h **** /*#define NVIC_GetActive              __NVIC_GetActive             not available for Cortex-M0 */
+ 584:Drivers/CMSIS/Include/core_cm0.h ****   #define NVIC_SetPriority            __NVIC_SetPriority
+ 585:Drivers/CMSIS/Include/core_cm0.h ****   #define NVIC_GetPriority            __NVIC_GetPriority
+ 586:Drivers/CMSIS/Include/core_cm0.h ****   #define NVIC_SystemReset            __NVIC_SystemReset
+ 587:Drivers/CMSIS/Include/core_cm0.h **** #endif /* CMSIS_NVIC_VIRTUAL */
+ 588:Drivers/CMSIS/Include/core_cm0.h **** 
+ 589:Drivers/CMSIS/Include/core_cm0.h **** #ifdef CMSIS_VECTAB_VIRTUAL
+ 590:Drivers/CMSIS/Include/core_cm0.h ****   #ifndef CMSIS_VECTAB_VIRTUAL_HEADER_FILE
+ 591:Drivers/CMSIS/Include/core_cm0.h ****     #define CMSIS_VECTAB_VIRTUAL_HEADER_FILE "cmsis_vectab_virtual.h"
+ 592:Drivers/CMSIS/Include/core_cm0.h ****   #endif
+ 593:Drivers/CMSIS/Include/core_cm0.h ****   #include CMSIS_VECTAB_VIRTUAL_HEADER_FILE
+ 594:Drivers/CMSIS/Include/core_cm0.h **** #else
+ 595:Drivers/CMSIS/Include/core_cm0.h ****   #define NVIC_SetVector              __NVIC_SetVector
+ 596:Drivers/CMSIS/Include/core_cm0.h ****   #define NVIC_GetVector              __NVIC_GetVector
+ 597:Drivers/CMSIS/Include/core_cm0.h **** #endif  /* (CMSIS_VECTAB_VIRTUAL) */
+ 598:Drivers/CMSIS/Include/core_cm0.h **** 
+ 599:Drivers/CMSIS/Include/core_cm0.h **** #define NVIC_USER_IRQ_OFFSET          16
+ 600:Drivers/CMSIS/Include/core_cm0.h **** 
+ 601:Drivers/CMSIS/Include/core_cm0.h **** 
+ 602:Drivers/CMSIS/Include/core_cm0.h **** /* The following EXC_RETURN values are saved the LR on exception entry */
+ 603:Drivers/CMSIS/Include/core_cm0.h **** #define EXC_RETURN_HANDLER         (0xFFFFFFF1UL)     /* return to Handler mode, uses MSP after ret
+ 604:Drivers/CMSIS/Include/core_cm0.h **** #define EXC_RETURN_THREAD_MSP      (0xFFFFFFF9UL)     /* return to Thread mode, uses MSP after retu
+ 605:Drivers/CMSIS/Include/core_cm0.h **** #define EXC_RETURN_THREAD_PSP      (0xFFFFFFFDUL)     /* return to Thread mode, uses PSP after retu
+ 606:Drivers/CMSIS/Include/core_cm0.h **** 
+ 607:Drivers/CMSIS/Include/core_cm0.h **** 
+ 608:Drivers/CMSIS/Include/core_cm0.h **** /* Interrupt Priorities are WORD accessible only under Armv6-M                  */
+ 609:Drivers/CMSIS/Include/core_cm0.h **** /* The following MACROS handle generation of the register offset and byte masks */
+ 610:Drivers/CMSIS/Include/core_cm0.h **** #define _BIT_SHIFT(IRQn)         (  ((((uint32_t)(int32_t)(IRQn))         )      &  0x03UL) * 8UL)
+ 611:Drivers/CMSIS/Include/core_cm0.h **** #define _SHP_IDX(IRQn)           ( (((((uint32_t)(int32_t)(IRQn)) & 0x0FUL)-8UL) >>    2UL)      )
+ 612:Drivers/CMSIS/Include/core_cm0.h **** #define _IP_IDX(IRQn)            (   (((uint32_t)(int32_t)(IRQn))                >>    2UL)      )
+ 613:Drivers/CMSIS/Include/core_cm0.h **** 
+ 614:Drivers/CMSIS/Include/core_cm0.h **** #define __NVIC_SetPriorityGrouping(X) (void)(X)
+ 615:Drivers/CMSIS/Include/core_cm0.h **** #define __NVIC_GetPriorityGrouping()  (0U)
+ 616:Drivers/CMSIS/Include/core_cm0.h **** 
+ 617:Drivers/CMSIS/Include/core_cm0.h **** /**
+ 618:Drivers/CMSIS/Include/core_cm0.h ****   \brief   Enable Interrupt
+ 619:Drivers/CMSIS/Include/core_cm0.h ****   \details Enables a device specific interrupt in the NVIC interrupt controller.
+ 620:Drivers/CMSIS/Include/core_cm0.h ****   \param [in]      IRQn  Device specific interrupt number.
+ 621:Drivers/CMSIS/Include/core_cm0.h ****   \note    IRQn must not be negative.
+ 622:Drivers/CMSIS/Include/core_cm0.h ****  */
+ 623:Drivers/CMSIS/Include/core_cm0.h **** __STATIC_INLINE void __NVIC_EnableIRQ(IRQn_Type IRQn)
+  67              		.loc 2 623 22 view .LVU15
+  68              	.LBB5:
+ 624:Drivers/CMSIS/Include/core_cm0.h **** {
+ 625:Drivers/CMSIS/Include/core_cm0.h ****   if ((int32_t)(IRQn) >= 0)
+  69              		.loc 2 625 3 view .LVU16
+ 626:Drivers/CMSIS/Include/core_cm0.h ****   {
+ 627:Drivers/CMSIS/Include/core_cm0.h ****     NVIC->ISER[0U] = (uint32_t)(1UL << (((uint32_t)IRQn) & 0x1FUL));
+  70              		.loc 2 627 5 view .LVU17
+  71              		.loc 2 627 20 is_stmt 0 view .LVU18
+  72 0022 054B     		ldr	r3, .L2+12
+  73 0024 8022     		movs	r2, #128
+ARM GAS  C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s 			page 14
+
+
+  74 0026 1203     		lsls	r2, r2, #12
+  75 0028 1A60     		str	r2, [r3]
+  76              	.LVL1:
+  77              		.loc 2 627 20 view .LVU19
+  78              	.LBE5:
+  79              	.LBE4:
+  43:Core/Src/Assignment-NYKKUD006.c **** }
+  80              		.loc 1 43 1 view .LVU20
+  81              		@ sp needed
+  82 002a 7047     		bx	lr
+  83              	.L3:
+  84              		.align	2
+  85              	.L2:
+  86 002c 00100240 		.word	1073876992
+  87 0030 00200040 		.word	1073750016
+  88 0034 409C0000 		.word	40000
+  89 0038 00E100E0 		.word	-536813312
+  90              		.cfi_endproc
+  91              	.LFE43:
+  93              		.section	.text.initGPIO,"ax",%progbits
+  94              		.align	1
+  95              		.global	initGPIO
+  96              		.syntax unified
+  97              		.code	16
+  98              		.thumb_func
+ 100              	initGPIO:
+ 101              	.LFB44:
+  44:Core/Src/Assignment-NYKKUD006.c **** 
+  45:Core/Src/Assignment-NYKKUD006.c **** void initGPIO(void) {
+ 102              		.loc 1 45 21 is_stmt 1 view -0
+ 103              		.cfi_startproc
+ 104              		@ args = 0, pretend = 0, frame = 0
+ 105              		@ frame_needed = 0, uses_anonymous_args = 0
+ 106              		@ link register save eliminated.
+  46:Core/Src/Assignment-NYKKUD006.c ****     RCC->AHBENR |= RCC_AHBENR_GPIOAEN | RCC_AHBENR_GPIOBEN;
+ 107              		.loc 1 46 5 view .LVU22
+ 108              		.loc 1 46 8 is_stmt 0 view .LVU23
+ 109 0000 0A4A     		ldr	r2, .L5
+ 110 0002 5169     		ldr	r1, [r2, #20]
+ 111              		.loc 1 46 17 view .LVU24
+ 112 0004 C023     		movs	r3, #192
+ 113 0006 DB02     		lsls	r3, r3, #11
+ 114 0008 0B43     		orrs	r3, r1
+ 115 000a 5361     		str	r3, [r2, #20]
+  47:Core/Src/Assignment-NYKKUD006.c **** 
+  48:Core/Src/Assignment-NYKKUD006.c ****     // PA0–PA3: input (buttons)
+  49:Core/Src/Assignment-NYKKUD006.c ****     GPIOA->MODER &= ~(GPIO_MODER_MODER0 | GPIO_MODER_MODER1 | GPIO_MODER_MODER2 | GPIO_MODER_MODER3
+ 116              		.loc 1 49 5 is_stmt 1 view .LVU25
+ 117              		.loc 1 49 10 is_stmt 0 view .LVU26
+ 118 000c 9023     		movs	r3, #144
+ 119 000e DB05     		lsls	r3, r3, #23
+ 120 0010 1A68     		ldr	r2, [r3]
+ 121              		.loc 1 49 18 view .LVU27
+ 122 0012 FF21     		movs	r1, #255
+ 123 0014 8A43     		bics	r2, r1
+ 124 0016 1A60     		str	r2, [r3]
+  50:Core/Src/Assignment-NYKKUD006.c ****     GPIOA->PUPDR |= (GPIO_PUPDR_PUPDR0_0 | GPIO_PUPDR_PUPDR1_0 |GPIO_PUPDR_PUPDR2_0 | GPIO_PUPDR_PU
+ARM GAS  C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s 			page 15
+
+
+ 125              		.loc 1 50 5 is_stmt 1 view .LVU28
+ 126              		.loc 1 50 10 is_stmt 0 view .LVU29
+ 127 0018 DA68     		ldr	r2, [r3, #12]
+ 128              		.loc 1 50 18 view .LVU30
+ 129 001a AA39     		subs	r1, r1, #170
+ 130 001c 0A43     		orrs	r2, r1
+ 131 001e DA60     		str	r2, [r3, #12]
+  51:Core/Src/Assignment-NYKKUD006.c **** 
+  52:Core/Src/Assignment-NYKKUD006.c ****     // PB0–PB3: output (LEDs)
+  53:Core/Src/Assignment-NYKKUD006.c ****     GPIOB->MODER |= (GPIO_MODER_MODER0_0 | GPIO_MODER_MODER1_0 | GPIO_MODER_MODER2_0 | GPIO_MODER_M
+ 132              		.loc 1 53 5 is_stmt 1 view .LVU31
+ 133              		.loc 1 53 10 is_stmt 0 view .LVU32
+ 134 0020 034A     		ldr	r2, .L5+4
+ 135 0022 1368     		ldr	r3, [r2]
+ 136              		.loc 1 53 18 view .LVU33
+ 137 0024 0B43     		orrs	r3, r1
+ 138 0026 1360     		str	r3, [r2]
+  54:Core/Src/Assignment-NYKKUD006.c **** }
+ 139              		.loc 1 54 1 view .LVU34
+ 140              		@ sp needed
+ 141 0028 7047     		bx	lr
+ 142              	.L6:
+ 143 002a C046     		.align	2
+ 144              	.L5:
+ 145 002c 00100240 		.word	1073876992
+ 146 0030 00040048 		.word	1207960576
+ 147              		.cfi_endproc
+ 148              	.LFE44:
+ 150              		.section	.text.TIM14_IRQHandler,"ax",%progbits
+ 151              		.align	1
+ 152              		.global	TIM14_IRQHandler
+ 153              		.syntax unified
+ 154              		.code	16
+ 155              		.thumb_func
+ 157              	TIM14_IRQHandler:
+ 158              	.LFB45:
+  55:Core/Src/Assignment-NYKKUD006.c **** 
+  56:Core/Src/Assignment-NYKKUD006.c **** //(e)
+  57:Core/Src/Assignment-NYKKUD006.c **** void TIM14_IRQHandler(void) {
+ 159              		.loc 1 57 29 is_stmt 1 view -0
+ 160              		.cfi_startproc
+ 161              		@ args = 0, pretend = 0, frame = 0
+ 162              		@ frame_needed = 0, uses_anonymous_args = 0
+ 163              		@ link register save eliminated.
+  58:Core/Src/Assignment-NYKKUD006.c ****     if (TIM14->SR & TIM_SR_UIF) {
+ 164              		.loc 1 58 5 view .LVU36
+ 165              		.loc 1 58 14 is_stmt 0 view .LVU37
+ 166 0000 174B     		ldr	r3, .L10
+ 167 0002 1B69     		ldr	r3, [r3, #16]
+ 168              		.loc 1 58 8 view .LVU38
+ 169 0004 DB07     		lsls	r3, r3, #31
+ 170 0006 29D5     		bpl	.L7
+  59:Core/Src/Assignment-NYKKUD006.c ****         TIM14->SR &= ~TIM_SR_UIF; // Clear update flag
+ 171              		.loc 1 59 9 is_stmt 1 view .LVU39
+ 172              		.loc 1 59 14 is_stmt 0 view .LVU40
+ 173 0008 154A     		ldr	r2, .L10
+ 174 000a 1369     		ldr	r3, [r2, #16]
+ARM GAS  C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s 			page 16
+
+
+ 175              		.loc 1 59 19 view .LVU41
+ 176 000c 0121     		movs	r1, #1
+ 177 000e 8B43     		bics	r3, r1
+ 178 0010 1361     		str	r3, [r2, #16]
+  60:Core/Src/Assignment-NYKKUD006.c **** 
+  61:Core/Src/Assignment-NYKKUD006.c ****         if (startFlag && !stopFlag) {
+ 179              		.loc 1 61 9 is_stmt 1 view .LVU42
+ 180              		.loc 1 61 13 is_stmt 0 view .LVU43
+ 181 0012 144B     		ldr	r3, .L10+4
+ 182 0014 1B78     		ldrb	r3, [r3]
+ 183              		.loc 1 61 12 view .LVU44
+ 184 0016 002B     		cmp	r3, #0
+ 185 0018 20D0     		beq	.L7
+ 186              		.loc 1 61 26 discriminator 1 view .LVU45
+ 187 001a 134B     		ldr	r3, .L10+8
+ 188 001c 1B78     		ldrb	r3, [r3]
+ 189              		.loc 1 61 23 discriminator 1 view .LVU46
+ 190 001e 002B     		cmp	r3, #0
+ 191 0020 1CD1     		bne	.L7
+  62:Core/Src/Assignment-NYKKUD006.c ****             hundredths++;//keep countin in hundreds
+ 192              		.loc 1 62 13 is_stmt 1 view .LVU47
+ 193              		.loc 1 62 23 is_stmt 0 view .LVU48
+ 194 0022 124A     		ldr	r2, .L10+12
+ 195 0024 1378     		ldrb	r3, [r2]
+ 196 0026 0133     		adds	r3, r3, #1
+ 197 0028 DBB2     		uxtb	r3, r3
+ 198 002a 1370     		strb	r3, [r2]
+  63:Core/Src/Assignment-NYKKUD006.c ****             if (hundredths >= 100) {
+ 199              		.loc 1 63 13 is_stmt 1 view .LVU49
+ 200              		.loc 1 63 28 is_stmt 0 view .LVU50
+ 201 002c 1378     		ldrb	r3, [r2]
+ 202 002e DBB2     		uxtb	r3, r3
+ 203              		.loc 1 63 16 view .LVU51
+ 204 0030 632B     		cmp	r3, #99
+ 205 0032 13D9     		bls	.L7
+  64:Core/Src/Assignment-NYKKUD006.c ****                 hundredths = 0;
+ 206              		.loc 1 64 17 is_stmt 1 view .LVU52
+ 207              		.loc 1 64 28 is_stmt 0 view .LVU53
+ 208 0034 1300     		movs	r3, r2
+ 209 0036 0022     		movs	r2, #0
+ 210 0038 1A70     		strb	r2, [r3]
+  65:Core/Src/Assignment-NYKKUD006.c ****                 seconds++;// after 100 interrupts every 0.01s, 1 second has passed
+ 211              		.loc 1 65 17 is_stmt 1 view .LVU54
+ 212              		.loc 1 65 24 is_stmt 0 view .LVU55
+ 213 003a 0D4A     		ldr	r2, .L10+16
+ 214 003c 1378     		ldrb	r3, [r2]
+ 215 003e 0133     		adds	r3, r3, #1
+ 216 0040 DBB2     		uxtb	r3, r3
+ 217 0042 1370     		strb	r3, [r2]
+  66:Core/Src/Assignment-NYKKUD006.c ****                 if (seconds >= 60) {
+ 218              		.loc 1 66 17 is_stmt 1 view .LVU56
+ 219              		.loc 1 66 29 is_stmt 0 view .LVU57
+ 220 0044 1378     		ldrb	r3, [r2]
+ 221 0046 DBB2     		uxtb	r3, r3
+ 222              		.loc 1 66 20 view .LVU58
+ 223 0048 3B2B     		cmp	r3, #59
+ 224 004a 07D9     		bls	.L7
+ARM GAS  C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s 			page 17
+
+
+  67:Core/Src/Assignment-NYKKUD006.c ****                     seconds = 0;
+ 225              		.loc 1 67 21 is_stmt 1 view .LVU59
+ 226              		.loc 1 67 29 is_stmt 0 view .LVU60
+ 227 004c 1300     		movs	r3, r2
+ 228 004e 0022     		movs	r2, #0
+ 229 0050 1A70     		strb	r2, [r3]
+  68:Core/Src/Assignment-NYKKUD006.c ****                     minutes++;//after 60 seconds, a minute has passed
+ 230              		.loc 1 68 21 is_stmt 1 view .LVU61
+ 231              		.loc 1 68 28 is_stmt 0 view .LVU62
+ 232 0052 084A     		ldr	r2, .L10+20
+ 233 0054 1378     		ldrb	r3, [r2]
+ 234 0056 0133     		adds	r3, r3, #1
+ 235 0058 DBB2     		uxtb	r3, r3
+ 236 005a 1370     		strb	r3, [r2]
+ 237              	.L7:
+  69:Core/Src/Assignment-NYKKUD006.c ****                 }
+  70:Core/Src/Assignment-NYKKUD006.c ****             }
+  71:Core/Src/Assignment-NYKKUD006.c ****         }
+  72:Core/Src/Assignment-NYKKUD006.c ****     }
+  73:Core/Src/Assignment-NYKKUD006.c **** }
+ 238              		.loc 1 73 1 view .LVU63
+ 239              		@ sp needed
+ 240 005c 7047     		bx	lr
+ 241              	.L11:
+ 242 005e C046     		.align	2
+ 243              	.L10:
+ 244 0060 00200040 		.word	1073750016
+ 245 0064 00000000 		.word	startFlag
+ 246 0068 00000000 		.word	stopFlag
+ 247 006c 00000000 		.word	hundredths
+ 248 0070 00000000 		.word	seconds
+ 249 0074 00000000 		.word	minutes
+ 250              		.cfi_endproc
+ 251              	.LFE45:
+ 253              		.section	.text.getState,"ax",%progbits
+ 254              		.align	1
+ 255              		.global	getState
+ 256              		.syntax unified
+ 257              		.code	16
+ 258              		.thumb_func
+ 260              	getState:
+ 261              	.LFB46:
+  74:Core/Src/Assignment-NYKKUD006.c **** 
+  75:Core/Src/Assignment-NYKKUD006.c **** 
+  76:Core/Src/Assignment-NYKKUD006.c **** 
+  77:Core/Src/Assignment-NYKKUD006.c **** //(f)
+  78:Core/Src/Assignment-NYKKUD006.c **** uint8_t getState(void) {
+ 262              		.loc 1 78 24 is_stmt 1 view -0
+ 263              		.cfi_startproc
+ 264              		@ args = 0, pretend = 0, frame = 0
+ 265              		@ frame_needed = 0, uses_anonymous_args = 0
+ 266              		@ link register save eliminated.
+  79:Core/Src/Assignment-NYKKUD006.c ****     if (resetFlag) return STATE_RESET;
+ 267              		.loc 1 79 5 view .LVU65
+ 268              		.loc 1 79 9 is_stmt 0 view .LVU66
+ 269 0000 144B     		ldr	r3, .L20
+ 270 0002 1B78     		ldrb	r3, [r3]
+ARM GAS  C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s 			page 18
+
+
+ 271              		.loc 1 79 8 view .LVU67
+ 272 0004 002B     		cmp	r3, #0
+ 273 0006 1FD1     		bne	.L16
+  80:Core/Src/Assignment-NYKKUD006.c ****     if (startFlag && !lapFlag && !stopFlag) return STATE_START;
+ 274              		.loc 1 80 5 is_stmt 1 view .LVU68
+ 275              		.loc 1 80 9 is_stmt 0 view .LVU69
+ 276 0008 134B     		ldr	r3, .L20+4
+ 277 000a 1B78     		ldrb	r3, [r3]
+ 278              		.loc 1 80 8 view .LVU70
+ 279 000c 002B     		cmp	r3, #0
+ 280 000e 07D0     		beq	.L14
+ 281              		.loc 1 80 22 discriminator 1 view .LVU71
+ 282 0010 124B     		ldr	r3, .L20+8
+ 283 0012 1B78     		ldrb	r3, [r3]
+ 284              		.loc 1 80 19 discriminator 1 view .LVU72
+ 285 0014 002B     		cmp	r3, #0
+ 286 0016 03D1     		bne	.L14
+ 287              		.loc 1 80 34 discriminator 2 view .LVU73
+ 288 0018 114B     		ldr	r3, .L20+12
+ 289 001a 1B78     		ldrb	r3, [r3]
+ 290              		.loc 1 80 31 discriminator 2 view .LVU74
+ 291 001c 002B     		cmp	r3, #0
+ 292 001e 15D0     		beq	.L17
+ 293              	.L14:
+  81:Core/Src/Assignment-NYKKUD006.c ****     if (startFlag && lapFlag) return STATE_LAP;
+ 294              		.loc 1 81 5 is_stmt 1 view .LVU75
+ 295              		.loc 1 81 9 is_stmt 0 view .LVU76
+ 296 0020 0D4B     		ldr	r3, .L20+4
+ 297 0022 1B78     		ldrb	r3, [r3]
+ 298              		.loc 1 81 8 view .LVU77
+ 299 0024 002B     		cmp	r3, #0
+ 300 0026 03D0     		beq	.L15
+ 301              		.loc 1 81 19 discriminator 1 view .LVU78
+ 302 0028 0C4B     		ldr	r3, .L20+8
+ 303 002a 1B78     		ldrb	r3, [r3]
+ 304 002c 002B     		cmp	r3, #0
+ 305 002e 0FD1     		bne	.L18
+ 306              	.L15:
+  82:Core/Src/Assignment-NYKKUD006.c ****     if (startFlag && stopFlag) return STATE_STOP;
+ 307              		.loc 1 82 5 is_stmt 1 view .LVU79
+ 308              		.loc 1 82 9 is_stmt 0 view .LVU80
+ 309 0030 094B     		ldr	r3, .L20+4
+ 310 0032 1B78     		ldrb	r3, [r3]
+ 311 0034 D8B2     		uxtb	r0, r3
+ 312              		.loc 1 82 8 view .LVU81
+ 313 0036 002B     		cmp	r3, #0
+ 314 0038 07D0     		beq	.L13
+ 315              		.loc 1 82 19 discriminator 1 view .LVU82
+ 316 003a 094B     		ldr	r3, .L20+12
+ 317 003c 1B78     		ldrb	r3, [r3]
+ 318 003e D8B2     		uxtb	r0, r3
+ 319 0040 002B     		cmp	r3, #0
+ 320 0042 02D0     		beq	.L13
+ 321              		.loc 1 82 39 discriminator 2 view .LVU83
+ 322 0044 0320     		movs	r0, #3
+ 323 0046 00E0     		b	.L13
+ 324              	.L16:
+ARM GAS  C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s 			page 19
+
+
+  79:Core/Src/Assignment-NYKKUD006.c ****     if (startFlag && !lapFlag && !stopFlag) return STATE_START;
+ 325              		.loc 1 79 27 discriminator 1 view .LVU84
+ 326 0048 0020     		movs	r0, #0
+ 327              	.L13:
+  83:Core/Src/Assignment-NYKKUD006.c ****     return STATE_RESET; // fallback statement
+  84:Core/Src/Assignment-NYKKUD006.c **** }
+ 328              		.loc 1 84 1 view .LVU85
+ 329              		@ sp needed
+ 330 004a 7047     		bx	lr
+ 331              	.L17:
+  80:Core/Src/Assignment-NYKKUD006.c ****     if (startFlag && lapFlag) return STATE_LAP;
+ 332              		.loc 1 80 52 discriminator 3 view .LVU86
+ 333 004c 0120     		movs	r0, #1
+ 334 004e FCE7     		b	.L13
+ 335              	.L18:
+  81:Core/Src/Assignment-NYKKUD006.c ****     if (startFlag && stopFlag) return STATE_STOP;
+ 336              		.loc 1 81 38 discriminator 2 view .LVU87
+ 337 0050 0220     		movs	r0, #2
+ 338 0052 FAE7     		b	.L13
+ 339              	.L21:
+ 340              		.align	2
+ 341              	.L20:
+ 342 0054 00000000 		.word	resetFlag
+ 343 0058 00000000 		.word	startFlag
+ 344 005c 00000000 		.word	lapFlag
+ 345 0060 00000000 		.word	stopFlag
+ 346              		.cfi_endproc
+ 347              	.LFE46:
+ 349              		.section	.text.convert2BCDASCII,"ax",%progbits
+ 350              		.align	1
+ 351              		.global	convert2BCDASCII
+ 352              		.syntax unified
+ 353              		.code	16
+ 354              		.thumb_func
+ 356              	convert2BCDASCII:
+ 357              	.LVL2:
+ 358              	.LFB47:
+  85:Core/Src/Assignment-NYKKUD006.c **** 
+  86:Core/Src/Assignment-NYKKUD006.c **** /*
+  87:Core/Src/Assignment-NYKKUD006.c **** void display(void) {
+  88:Core/Src/Assignment-NYKKUD006.c ****     char output[16];
+  89:Core/Src/Assignment-NYKKUD006.c **** 
+  90:Core/Src/Assignment-NYKKUD006.c ****     switch (getState()) {
+  91:Core/Src/Assignment-NYKKUD006.c ****         case STATE_RESET:
+  92:Core/Src/Assignment-NYKKUD006.c ****             lcd_putstring("Stopwatch");
+  93:Core/Src/Assignment-NYKKUD006.c ****             lcd_command(LINE_TWO);
+  94:Core/Src/Assignment-NYKKUD006.c ****             lcd_putstring("Press SW0...");
+  95:Core/Src/Assignment-NYKKUD006.c ****             GPIOB->ODR = (1 << 3); // D3 = RESET
+  96:Core/Src/Assignment-NYKKUD006.c ****             break;
+  97:Core/Src/Assignment-NYKKUD006.c **** 
+  98:Core/Src/Assignment-NYKKUD006.c ****         case STATE_START:
+  99:Core/Src/Assignment-NYKKUD006.c ****             sprintf(output, "%02d:%02d.%02d", minutes, seconds, hundredths);
+ 100:Core/Src/Assignment-NYKKUD006.c ****             lcd_putstring("Time");
+ 101:Core/Src/Assignment-NYKKUD006.c ****             lcd_command(LINE_TWO);
+ 102:Core/Src/Assignment-NYKKUD006.c ****             lcd_putstring(output);
+ 103:Core/Src/Assignment-NYKKUD006.c ****             GPIOB->ODR = (1 << 0); // D0 = START
+ 104:Core/Src/Assignment-NYKKUD006.c ****             break;
+ARM GAS  C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s 			page 20
+
+
+ 105:Core/Src/Assignment-NYKKUD006.c **** 
+ 106:Core/Src/Assignment-NYKKUD006.c ****         case STATE_LAP:
+ 107:Core/Src/Assignment-NYKKUD006.c ****             sprintf(output, "%02d:%02d.%02d", minutes, seconds, hundredths);
+ 108:Core/Src/Assignment-NYKKUD006.c ****             lcd_putstring("Lap");
+ 109:Core/Src/Assignment-NYKKUD006.c ****             lcd_command(LINE_TWO);
+ 110:Core/Src/Assignment-NYKKUD006.c ****             lcd_putstring(output);
+ 111:Core/Src/Assignment-NYKKUD006.c ****             GPIOB->ODR = (1 << 1); // D1 = LAP
+ 112:Core/Src/Assignment-NYKKUD006.c ****             break;
+ 113:Core/Src/Assignment-NYKKUD006.c **** 
+ 114:Core/Src/Assignment-NYKKUD006.c ****         case STATE_STOP:
+ 115:Core/Src/Assignment-NYKKUD006.c ****             sprintf(output, "%02d:%02d.%02d", minutes, seconds, hundredths);
+ 116:Core/Src/Assignment-NYKKUD006.c ****             lcd_putstring("Stopped");
+ 117:Core/Src/Assignment-NYKKUD006.c ****             lcd_command(LINE_TWO);
+ 118:Core/Src/Assignment-NYKKUD006.c ****             lcd_putstring(output);
+ 119:Core/Src/Assignment-NYKKUD006.c ****             GPIOB->ODR = (1 << 2); // D2 = STOP
+ 120:Core/Src/Assignment-NYKKUD006.c ****             break;
+ 121:Core/Src/Assignment-NYKKUD006.c ****     }
+ 122:Core/Src/Assignment-NYKKUD006.c **** }
+ 123:Core/Src/Assignment-NYKKUD006.c **** */
+ 124:Core/Src/Assignment-NYKKUD006.c **** 
+ 125:Core/Src/Assignment-NYKKUD006.c **** void convert2BCDASCII(const uint8_t min, const uint8_t sec, const uint8_t hund, char* resultPtr) {
+ 359              		.loc 1 125 98 is_stmt 1 view -0
+ 360              		.cfi_startproc
+ 361              		@ args = 0, pretend = 0, frame = 0
+ 362              		@ frame_needed = 0, uses_anonymous_args = 0
+ 363              		.loc 1 125 98 is_stmt 0 view .LVU89
+ 364 0000 F8B5     		push	{r3, r4, r5, r6, r7, lr}
+ 365              		.cfi_def_cfa_offset 24
+ 366              		.cfi_offset 3, -24
+ 367              		.cfi_offset 4, -20
+ 368              		.cfi_offset 5, -16
+ 369              		.cfi_offset 6, -12
+ 370              		.cfi_offset 7, -8
+ 371              		.cfi_offset 14, -4
+ 372 0002 0700     		movs	r7, r0
+ 373 0004 0E00     		movs	r6, r1
+ 374 0006 1500     		movs	r5, r2
+ 375 0008 1C00     		movs	r4, r3
+ 126:Core/Src/Assignment-NYKKUD006.c ****     // Convert minutes to ASCII
+ 127:Core/Src/Assignment-NYKKUD006.c ****     resultPtr[0] = (min / 10) + '0';    // tens
+ 376              		.loc 1 127 5 is_stmt 1 view .LVU90
+ 377              		.loc 1 127 31 is_stmt 0 view .LVU91
+ 378 000a 0A21     		movs	r1, #10
+ 379              	.LVL3:
+ 380              		.loc 1 127 31 view .LVU92
+ 381 000c FFF7FEFF 		bl	__aeabi_uidiv
+ 382              	.LVL4:
+ 383              		.loc 1 127 31 view .LVU93
+ 384 0010 3030     		adds	r0, r0, #48
+ 385              		.loc 1 127 18 view .LVU94
+ 386 0012 2070     		strb	r0, [r4]
+ 128:Core/Src/Assignment-NYKKUD006.c ****     resultPtr[1] = (min % 10) + '0';    // ones
+ 387              		.loc 1 128 5 is_stmt 1 view .LVU95
+ 388              		.loc 1 128 31 is_stmt 0 view .LVU96
+ 389 0014 0A21     		movs	r1, #10
+ 390 0016 3800     		movs	r0, r7
+ 391 0018 FFF7FEFF 		bl	__aeabi_uidivmod
+ARM GAS  C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s 			page 21
+
+
+ 392              	.LVL5:
+ 393 001c 3031     		adds	r1, r1, #48
+ 394              		.loc 1 128 18 view .LVU97
+ 395 001e 6170     		strb	r1, [r4, #1]
+ 129:Core/Src/Assignment-NYKKUD006.c **** 
+ 130:Core/Src/Assignment-NYKKUD006.c ****     resultPtr[2] = ':';                // separator
+ 396              		.loc 1 130 5 is_stmt 1 view .LVU98
+ 397              		.loc 1 130 18 is_stmt 0 view .LVU99
+ 398 0020 3A23     		movs	r3, #58
+ 399 0022 A370     		strb	r3, [r4, #2]
+ 131:Core/Src/Assignment-NYKKUD006.c **** 
+ 132:Core/Src/Assignment-NYKKUD006.c ****     // Convert seconds to ASCII
+ 133:Core/Src/Assignment-NYKKUD006.c ****     resultPtr[3] = (sec / 10) + '0';  
+ 400              		.loc 1 133 5 is_stmt 1 view .LVU100
+ 401              		.loc 1 133 31 is_stmt 0 view .LVU101
+ 402 0024 0A21     		movs	r1, #10
+ 403 0026 3000     		movs	r0, r6
+ 404 0028 FFF7FEFF 		bl	__aeabi_uidiv
+ 405              	.LVL6:
+ 406 002c 3030     		adds	r0, r0, #48
+ 407              		.loc 1 133 18 view .LVU102
+ 408 002e E070     		strb	r0, [r4, #3]
+ 134:Core/Src/Assignment-NYKKUD006.c ****     resultPtr[4] = (sec % 10) + '0';    
+ 409              		.loc 1 134 5 is_stmt 1 view .LVU103
+ 410              		.loc 1 134 31 is_stmt 0 view .LVU104
+ 411 0030 0A21     		movs	r1, #10
+ 412 0032 3000     		movs	r0, r6
+ 413 0034 FFF7FEFF 		bl	__aeabi_uidivmod
+ 414              	.LVL7:
+ 415 0038 3031     		adds	r1, r1, #48
+ 416              		.loc 1 134 18 view .LVU105
+ 417 003a 2171     		strb	r1, [r4, #4]
+ 135:Core/Src/Assignment-NYKKUD006.c **** 
+ 136:Core/Src/Assignment-NYKKUD006.c ****     resultPtr[5] = '.';              
+ 418              		.loc 1 136 5 is_stmt 1 view .LVU106
+ 419              		.loc 1 136 18 is_stmt 0 view .LVU107
+ 420 003c 2E23     		movs	r3, #46
+ 421 003e 6371     		strb	r3, [r4, #5]
+ 137:Core/Src/Assignment-NYKKUD006.c **** 
+ 138:Core/Src/Assignment-NYKKUD006.c ****     // Convert hundredths to ASCII
+ 139:Core/Src/Assignment-NYKKUD006.c ****     resultPtr[6] = (hund / 10) + '0';  
+ 422              		.loc 1 139 5 is_stmt 1 view .LVU108
+ 423              		.loc 1 139 32 is_stmt 0 view .LVU109
+ 424 0040 0A21     		movs	r1, #10
+ 425 0042 2800     		movs	r0, r5
+ 426 0044 FFF7FEFF 		bl	__aeabi_uidiv
+ 427              	.LVL8:
+ 428 0048 3030     		adds	r0, r0, #48
+ 429              		.loc 1 139 18 view .LVU110
+ 430 004a A071     		strb	r0, [r4, #6]
+ 140:Core/Src/Assignment-NYKKUD006.c ****     resultPtr[7] = (hund % 10) + '0';   
+ 431              		.loc 1 140 5 is_stmt 1 view .LVU111
+ 432              		.loc 1 140 32 is_stmt 0 view .LVU112
+ 433 004c 0A21     		movs	r1, #10
+ 434 004e 2800     		movs	r0, r5
+ 435 0050 FFF7FEFF 		bl	__aeabi_uidivmod
+ 436              	.LVL9:
+ARM GAS  C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s 			page 22
+
+
+ 437 0054 3031     		adds	r1, r1, #48
+ 438              		.loc 1 140 18 view .LVU113
+ 439 0056 E171     		strb	r1, [r4, #7]
+ 141:Core/Src/Assignment-NYKKUD006.c **** 
+ 142:Core/Src/Assignment-NYKKUD006.c ****     resultPtr[8] = '\0';              
+ 440              		.loc 1 142 5 is_stmt 1 view .LVU114
+ 441              		.loc 1 142 18 is_stmt 0 view .LVU115
+ 442 0058 0023     		movs	r3, #0
+ 443 005a 2372     		strb	r3, [r4, #8]
+ 143:Core/Src/Assignment-NYKKUD006.c **** }
+ 444              		.loc 1 143 1 view .LVU116
+ 445              		@ sp needed
+ 446              	.LVL10:
+ 447              	.LVL11:
+ 448              	.LVL12:
+ 449              	.LVL13:
+ 450              		.loc 1 143 1 view .LVU117
+ 451 005c F8BD     		pop	{r3, r4, r5, r6, r7, pc}
+ 452              		.cfi_endproc
+ 453              	.LFE47:
+ 455              		.section	.rodata.display.str1.4,"aMS",%progbits,1
+ 456              		.align	2
+ 457              	.LC9:
+ 458 0000 53746F70 		.ascii	"Stopwatch\000"
+ 458      77617463 
+ 458      6800
+ 459 000a 0000     		.align	2
+ 460              	.LC11:
+ 461 000c 50726573 		.ascii	"Press SW0...\000"
+ 461      73205357 
+ 461      302E2E2E 
+ 461      00
+ 462 0019 000000   		.align	2
+ 463              	.LC16:
+ 464 001c 54696D65 		.ascii	"Time\000"
+ 464      00
+ 465 0021 000000   		.align	2
+ 466              	.LC18:
+ 467 0024 4C617000 		.ascii	"Lap\000"
+ 468              		.align	2
+ 469              	.LC20:
+ 470 0028 53746F70 		.ascii	"Stopped\000"
+ 470      70656400 
+ 471              		.section	.text.display,"ax",%progbits
+ 472              		.align	1
+ 473              		.global	display
+ 474              		.syntax unified
+ 475              		.code	16
+ 476              		.thumb_func
+ 478              	display:
+ 479              	.LFB48:
+ 144:Core/Src/Assignment-NYKKUD006.c **** 
+ 145:Core/Src/Assignment-NYKKUD006.c **** void display(void) {
+ 480              		.loc 1 145 20 is_stmt 1 view -0
+ 481              		.cfi_startproc
+ 482              		@ args = 0, pretend = 0, frame = 16
+ 483              		@ frame_needed = 0, uses_anonymous_args = 0
+ARM GAS  C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s 			page 23
+
+
+ 484 0000 10B5     		push	{r4, lr}
+ 485              		.cfi_def_cfa_offset 8
+ 486              		.cfi_offset 4, -8
+ 487              		.cfi_offset 14, -4
+ 488 0002 84B0     		sub	sp, sp, #16
+ 489              		.cfi_def_cfa_offset 24
+ 146:Core/Src/Assignment-NYKKUD006.c ****     char output[9]; 
+ 490              		.loc 1 146 5 view .LVU119
+ 147:Core/Src/Assignment-NYKKUD006.c **** 
+ 148:Core/Src/Assignment-NYKKUD006.c ****     switch (getState()) {
+ 491              		.loc 1 148 5 view .LVU120
+ 492              		.loc 1 148 13 is_stmt 0 view .LVU121
+ 493 0004 FFF7FEFF 		bl	getState
+ 494              	.LVL14:
+ 495              		.loc 1 148 5 discriminator 1 view .LVU122
+ 496 0008 0228     		cmp	r0, #2
+ 497 000a 48D0     		beq	.L24
+ 498 000c 1DD8     		bhi	.L25
+ 499 000e 0028     		cmp	r0, #0
+ 500 0010 37D0     		beq	.L26
+ 501 0012 0128     		cmp	r0, #1
+ 502 0014 41D1     		bne	.L23
+ 149:Core/Src/Assignment-NYKKUD006.c ****         case STATE_RESET:
+ 150:Core/Src/Assignment-NYKKUD006.c ****             lcd_putstring("Stopwatch");
+ 151:Core/Src/Assignment-NYKKUD006.c ****             lcd_command(LINE_TWO);
+ 152:Core/Src/Assignment-NYKKUD006.c ****             lcd_putstring("Press SW0...");
+ 153:Core/Src/Assignment-NYKKUD006.c ****             GPIOB->ODR = (1 << 3); // D3 = RESET
+ 154:Core/Src/Assignment-NYKKUD006.c ****             break;
+ 155:Core/Src/Assignment-NYKKUD006.c **** 
+ 156:Core/Src/Assignment-NYKKUD006.c ****         case STATE_START:
+ 157:Core/Src/Assignment-NYKKUD006.c ****             convert2BCDASCII(minutes, seconds, hundredths, output);
+ 503              		.loc 1 157 13 is_stmt 1 view .LVU123
+ 504 0016 2F4B     		ldr	r3, .L30
+ 505 0018 1878     		ldrb	r0, [r3]
+ 506 001a C0B2     		uxtb	r0, r0
+ 507 001c 2E4B     		ldr	r3, .L30+4
+ 508 001e 1978     		ldrb	r1, [r3]
+ 509 0020 C9B2     		uxtb	r1, r1
+ 510 0022 2E4B     		ldr	r3, .L30+8
+ 511 0024 1A78     		ldrb	r2, [r3]
+ 512 0026 D2B2     		uxtb	r2, r2
+ 513 0028 01AC     		add	r4, sp, #4
+ 514 002a 2300     		movs	r3, r4
+ 515 002c FFF7FEFF 		bl	convert2BCDASCII
+ 516              	.LVL15:
+ 158:Core/Src/Assignment-NYKKUD006.c ****             lcd_putstring("Time");
+ 517              		.loc 1 158 13 view .LVU124
+ 518 0030 2B48     		ldr	r0, .L30+12
+ 519 0032 FFF7FEFF 		bl	lcd_putstring
+ 520              	.LVL16:
+ 159:Core/Src/Assignment-NYKKUD006.c ****             lcd_command(LINE_TWO);
+ 521              		.loc 1 159 13 view .LVU125
+ 522 0036 C020     		movs	r0, #192
+ 523 0038 FFF7FEFF 		bl	lcd_command
+ 524              	.LVL17:
+ 160:Core/Src/Assignment-NYKKUD006.c ****             lcd_putstring(output);
+ 525              		.loc 1 160 13 view .LVU126
+ARM GAS  C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s 			page 24
+
+
+ 526 003c 2000     		movs	r0, r4
+ 527 003e FFF7FEFF 		bl	lcd_putstring
+ 528              	.LVL18:
+ 161:Core/Src/Assignment-NYKKUD006.c ****             GPIOB->ODR = (1 << 0); // D0 = START
+ 529              		.loc 1 161 13 view .LVU127
+ 530              		.loc 1 161 24 is_stmt 0 view .LVU128
+ 531 0042 284B     		ldr	r3, .L30+16
+ 532 0044 0122     		movs	r2, #1
+ 533 0046 5A61     		str	r2, [r3, #20]
+ 162:Core/Src/Assignment-NYKKUD006.c ****             break;
+ 534              		.loc 1 162 13 is_stmt 1 view .LVU129
+ 535 0048 27E0     		b	.L23
+ 536              	.L25:
+ 148:Core/Src/Assignment-NYKKUD006.c ****         case STATE_RESET:
+ 537              		.loc 1 148 5 is_stmt 0 discriminator 1 view .LVU130
+ 538 004a 0328     		cmp	r0, #3
+ 539 004c 25D1     		bne	.L23
+ 163:Core/Src/Assignment-NYKKUD006.c **** 
+ 164:Core/Src/Assignment-NYKKUD006.c ****         case STATE_LAP:
+ 165:Core/Src/Assignment-NYKKUD006.c ****             convert2BCDASCII(minutes, seconds, hundredths, output);
+ 166:Core/Src/Assignment-NYKKUD006.c ****             lcd_putstring("Lap");
+ 167:Core/Src/Assignment-NYKKUD006.c ****             lcd_command(LINE_TWO);
+ 168:Core/Src/Assignment-NYKKUD006.c ****             lcd_putstring(output);
+ 169:Core/Src/Assignment-NYKKUD006.c ****             GPIOB->ODR = (1 << 1); // D1 = LAP
+ 170:Core/Src/Assignment-NYKKUD006.c ****             break;
+ 171:Core/Src/Assignment-NYKKUD006.c **** 
+ 172:Core/Src/Assignment-NYKKUD006.c ****         case STATE_STOP:
+ 173:Core/Src/Assignment-NYKKUD006.c ****             convert2BCDASCII(minutes, seconds, hundredths, output);
+ 540              		.loc 1 173 13 is_stmt 1 view .LVU131
+ 541 004e 214B     		ldr	r3, .L30
+ 542 0050 1878     		ldrb	r0, [r3]
+ 543 0052 C0B2     		uxtb	r0, r0
+ 544 0054 204B     		ldr	r3, .L30+4
+ 545 0056 1978     		ldrb	r1, [r3]
+ 546 0058 C9B2     		uxtb	r1, r1
+ 547 005a 204B     		ldr	r3, .L30+8
+ 548 005c 1A78     		ldrb	r2, [r3]
+ 549 005e D2B2     		uxtb	r2, r2
+ 550 0060 01AC     		add	r4, sp, #4
+ 551 0062 2300     		movs	r3, r4
+ 552 0064 FFF7FEFF 		bl	convert2BCDASCII
+ 553              	.LVL19:
+ 174:Core/Src/Assignment-NYKKUD006.c ****             lcd_putstring("Stopped");
+ 554              		.loc 1 174 13 view .LVU132
+ 555 0068 1F48     		ldr	r0, .L30+20
+ 556 006a FFF7FEFF 		bl	lcd_putstring
+ 557              	.LVL20:
+ 175:Core/Src/Assignment-NYKKUD006.c ****             lcd_command(LINE_TWO);
+ 558              		.loc 1 175 13 view .LVU133
+ 559 006e C020     		movs	r0, #192
+ 560 0070 FFF7FEFF 		bl	lcd_command
+ 561              	.LVL21:
+ 176:Core/Src/Assignment-NYKKUD006.c ****             lcd_putstring(output);
+ 562              		.loc 1 176 13 view .LVU134
+ 563 0074 2000     		movs	r0, r4
+ 564 0076 FFF7FEFF 		bl	lcd_putstring
+ 565              	.LVL22:
+ARM GAS  C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s 			page 25
+
+
+ 177:Core/Src/Assignment-NYKKUD006.c ****             GPIOB->ODR = (1 << 2); // D2 = STOP
+ 566              		.loc 1 177 13 view .LVU135
+ 567              		.loc 1 177 24 is_stmt 0 view .LVU136
+ 568 007a 1A4B     		ldr	r3, .L30+16
+ 569 007c 0422     		movs	r2, #4
+ 570 007e 5A61     		str	r2, [r3, #20]
+ 178:Core/Src/Assignment-NYKKUD006.c ****             break;
+ 571              		.loc 1 178 13 is_stmt 1 view .LVU137
+ 179:Core/Src/Assignment-NYKKUD006.c ****     }
+ 180:Core/Src/Assignment-NYKKUD006.c **** }
+ 572              		.loc 1 180 1 is_stmt 0 view .LVU138
+ 573 0080 0BE0     		b	.L23
+ 574              	.L26:
+ 150:Core/Src/Assignment-NYKKUD006.c ****             lcd_command(LINE_TWO);
+ 575              		.loc 1 150 13 is_stmt 1 view .LVU139
+ 576 0082 1A48     		ldr	r0, .L30+24
+ 577 0084 FFF7FEFF 		bl	lcd_putstring
+ 578              	.LVL23:
+ 151:Core/Src/Assignment-NYKKUD006.c ****             lcd_putstring("Press SW0...");
+ 579              		.loc 1 151 13 view .LVU140
+ 580 0088 C020     		movs	r0, #192
+ 581 008a FFF7FEFF 		bl	lcd_command
+ 582              	.LVL24:
+ 152:Core/Src/Assignment-NYKKUD006.c ****             GPIOB->ODR = (1 << 3); // D3 = RESET
+ 583              		.loc 1 152 13 view .LVU141
+ 584 008e 1848     		ldr	r0, .L30+28
+ 585 0090 FFF7FEFF 		bl	lcd_putstring
+ 586              	.LVL25:
+ 153:Core/Src/Assignment-NYKKUD006.c ****             break;
+ 587              		.loc 1 153 13 view .LVU142
+ 153:Core/Src/Assignment-NYKKUD006.c ****             break;
+ 588              		.loc 1 153 24 is_stmt 0 view .LVU143
+ 589 0094 134B     		ldr	r3, .L30+16
+ 590 0096 0822     		movs	r2, #8
+ 591 0098 5A61     		str	r2, [r3, #20]
+ 154:Core/Src/Assignment-NYKKUD006.c **** 
+ 592              		.loc 1 154 13 is_stmt 1 view .LVU144
+ 593              	.L23:
+ 594              		.loc 1 180 1 is_stmt 0 view .LVU145
+ 595 009a 04B0     		add	sp, sp, #16
+ 596              		@ sp needed
+ 597 009c 10BD     		pop	{r4, pc}
+ 598              	.L24:
+ 165:Core/Src/Assignment-NYKKUD006.c ****             lcd_putstring("Lap");
+ 599              		.loc 1 165 13 is_stmt 1 view .LVU146
+ 600 009e 0D4B     		ldr	r3, .L30
+ 601 00a0 1878     		ldrb	r0, [r3]
+ 602 00a2 C0B2     		uxtb	r0, r0
+ 603 00a4 0C4B     		ldr	r3, .L30+4
+ 604 00a6 1978     		ldrb	r1, [r3]
+ 605 00a8 C9B2     		uxtb	r1, r1
+ 606 00aa 0C4B     		ldr	r3, .L30+8
+ 607 00ac 1A78     		ldrb	r2, [r3]
+ 608 00ae D2B2     		uxtb	r2, r2
+ 609 00b0 01AC     		add	r4, sp, #4
+ 610 00b2 2300     		movs	r3, r4
+ 611 00b4 FFF7FEFF 		bl	convert2BCDASCII
+ARM GAS  C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s 			page 26
+
+
+ 612              	.LVL26:
+ 166:Core/Src/Assignment-NYKKUD006.c ****             lcd_command(LINE_TWO);
+ 613              		.loc 1 166 13 view .LVU147
+ 614 00b8 0E48     		ldr	r0, .L30+32
+ 615 00ba FFF7FEFF 		bl	lcd_putstring
+ 616              	.LVL27:
+ 167:Core/Src/Assignment-NYKKUD006.c ****             lcd_putstring(output);
+ 617              		.loc 1 167 13 view .LVU148
+ 618 00be C020     		movs	r0, #192
+ 619 00c0 FFF7FEFF 		bl	lcd_command
+ 620              	.LVL28:
+ 168:Core/Src/Assignment-NYKKUD006.c ****             GPIOB->ODR = (1 << 1); // D1 = LAP
+ 621              		.loc 1 168 13 view .LVU149
+ 622 00c4 2000     		movs	r0, r4
+ 623 00c6 FFF7FEFF 		bl	lcd_putstring
+ 624              	.LVL29:
+ 169:Core/Src/Assignment-NYKKUD006.c ****             break;
+ 625              		.loc 1 169 13 view .LVU150
+ 169:Core/Src/Assignment-NYKKUD006.c ****             break;
+ 626              		.loc 1 169 24 is_stmt 0 view .LVU151
+ 627 00ca 064B     		ldr	r3, .L30+16
+ 628 00cc 0222     		movs	r2, #2
+ 629 00ce 5A61     		str	r2, [r3, #20]
+ 170:Core/Src/Assignment-NYKKUD006.c **** 
+ 630              		.loc 1 170 13 is_stmt 1 view .LVU152
+ 631 00d0 E3E7     		b	.L23
+ 632              	.L31:
+ 633 00d2 C046     		.align	2
+ 634              	.L30:
+ 635 00d4 00000000 		.word	minutes
+ 636 00d8 00000000 		.word	seconds
+ 637 00dc 00000000 		.word	hundredths
+ 638 00e0 1C000000 		.word	.LC16
+ 639 00e4 00040048 		.word	1207960576
+ 640 00e8 28000000 		.word	.LC20
+ 641 00ec 00000000 		.word	.LC9
+ 642 00f0 0C000000 		.word	.LC11
+ 643 00f4 24000000 		.word	.LC18
+ 644              		.cfi_endproc
+ 645              	.LFE48:
+ 647              		.section	.text.checkPB,"ax",%progbits
+ 648              		.align	1
+ 649              		.global	checkPB
+ 650              		.syntax unified
+ 651              		.code	16
+ 652              		.thumb_func
+ 654              	checkPB:
+ 655              	.LFB49:
+ 181:Core/Src/Assignment-NYKKUD006.c **** 
+ 182:Core/Src/Assignment-NYKKUD006.c **** 
+ 183:Core/Src/Assignment-NYKKUD006.c **** //(g)
+ 184:Core/Src/Assignment-NYKKUD006.c **** void checkPB(void) {
+ 656              		.loc 1 184 20 view -0
+ 657              		.cfi_startproc
+ 658              		@ args = 0, pretend = 0, frame = 0
+ 659              		@ frame_needed = 0, uses_anonymous_args = 0
+ 660              		@ link register save eliminated.
+ARM GAS  C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s 			page 27
+
+
+ 185:Core/Src/Assignment-NYKKUD006.c ****     if (!(GPIOA->IDR & GPIO_IDR_0)) {  // SW0 = START
+ 661              		.loc 1 185 5 view .LVU154
+ 662              		.loc 1 185 16 is_stmt 0 view .LVU155
+ 663 0000 9023     		movs	r3, #144
+ 664 0002 DB05     		lsls	r3, r3, #23
+ 665 0004 1B69     		ldr	r3, [r3, #16]
+ 666              		.loc 1 185 8 view .LVU156
+ 667 0006 DB07     		lsls	r3, r3, #31
+ 668 0008 0AD4     		bmi	.L33
+ 186:Core/Src/Assignment-NYKKUD006.c ****         startFlag = 1;
+ 669              		.loc 1 186 9 is_stmt 1 view .LVU157
+ 670              		.loc 1 186 19 is_stmt 0 view .LVU158
+ 671 000a 204B     		ldr	r3, .L38
+ 672 000c 0122     		movs	r2, #1
+ 673 000e 1A70     		strb	r2, [r3]
+ 187:Core/Src/Assignment-NYKKUD006.c ****         lapFlag = 0;
+ 674              		.loc 1 187 9 is_stmt 1 view .LVU159
+ 675              		.loc 1 187 17 is_stmt 0 view .LVU160
+ 676 0010 1F4A     		ldr	r2, .L38+4
+ 677 0012 0023     		movs	r3, #0
+ 678 0014 1370     		strb	r3, [r2]
+ 188:Core/Src/Assignment-NYKKUD006.c ****         stopFlag = 0;
+ 679              		.loc 1 188 9 is_stmt 1 view .LVU161
+ 680              		.loc 1 188 18 is_stmt 0 view .LVU162
+ 681 0016 1F4A     		ldr	r2, .L38+8
+ 682 0018 1370     		strb	r3, [r2]
+ 189:Core/Src/Assignment-NYKKUD006.c ****         resetFlag = 0;
+ 683              		.loc 1 189 9 is_stmt 1 view .LVU163
+ 684              		.loc 1 189 19 is_stmt 0 view .LVU164
+ 685 001a 1F4A     		ldr	r2, .L38+12
+ 686 001c 1370     		strb	r3, [r2]
+ 687              	.L32:
+ 190:Core/Src/Assignment-NYKKUD006.c ****     }
+ 191:Core/Src/Assignment-NYKKUD006.c ****     else if (!(GPIOA->IDR & GPIO_IDR_1)) {  // SW1 = LAP
+ 192:Core/Src/Assignment-NYKKUD006.c ****         startFlag = 1;
+ 193:Core/Src/Assignment-NYKKUD006.c ****         lapFlag = 1;
+ 194:Core/Src/Assignment-NYKKUD006.c ****         stopFlag = 0;
+ 195:Core/Src/Assignment-NYKKUD006.c ****         resetFlag = 0;
+ 196:Core/Src/Assignment-NYKKUD006.c ****     }
+ 197:Core/Src/Assignment-NYKKUD006.c ****     else if (!(GPIOA->IDR & GPIO_IDR_2)) {  // SW2 = STOP
+ 198:Core/Src/Assignment-NYKKUD006.c ****         startFlag = 1;
+ 199:Core/Src/Assignment-NYKKUD006.c ****         lapFlag = 0;
+ 200:Core/Src/Assignment-NYKKUD006.c ****         stopFlag = 1;
+ 201:Core/Src/Assignment-NYKKUD006.c ****         resetFlag = 0;
+ 202:Core/Src/Assignment-NYKKUD006.c ****     }
+ 203:Core/Src/Assignment-NYKKUD006.c ****     else if (!(GPIOA->IDR & GPIO_IDR_3)) {  // SW3 = RESET
+ 204:Core/Src/Assignment-NYKKUD006.c ****         startFlag = 0;
+ 205:Core/Src/Assignment-NYKKUD006.c ****         lapFlag = 0;
+ 206:Core/Src/Assignment-NYKKUD006.c ****         stopFlag = 0;
+ 207:Core/Src/Assignment-NYKKUD006.c ****         resetFlag = 1;
+ 208:Core/Src/Assignment-NYKKUD006.c ****         minutes = seconds = hundredths = 0;
+ 209:Core/Src/Assignment-NYKKUD006.c ****     }
+ 210:Core/Src/Assignment-NYKKUD006.c **** }
+ 688              		.loc 1 210 1 view .LVU165
+ 689              		@ sp needed
+ 690 001e 7047     		bx	lr
+ 691              	.L33:
+ARM GAS  C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s 			page 28
+
+
+ 191:Core/Src/Assignment-NYKKUD006.c ****         startFlag = 1;
+ 692              		.loc 1 191 10 is_stmt 1 view .LVU166
+ 191:Core/Src/Assignment-NYKKUD006.c ****         startFlag = 1;
+ 693              		.loc 1 191 21 is_stmt 0 view .LVU167
+ 694 0020 9023     		movs	r3, #144
+ 695 0022 DB05     		lsls	r3, r3, #23
+ 696 0024 1B69     		ldr	r3, [r3, #16]
+ 191:Core/Src/Assignment-NYKKUD006.c ****         startFlag = 1;
+ 697              		.loc 1 191 13 view .LVU168
+ 698 0026 9B07     		lsls	r3, r3, #30
+ 699 0028 0AD4     		bmi	.L35
+ 192:Core/Src/Assignment-NYKKUD006.c ****         lapFlag = 1;
+ 700              		.loc 1 192 9 is_stmt 1 view .LVU169
+ 192:Core/Src/Assignment-NYKKUD006.c ****         lapFlag = 1;
+ 701              		.loc 1 192 19 is_stmt 0 view .LVU170
+ 702 002a 184B     		ldr	r3, .L38
+ 703 002c 0122     		movs	r2, #1
+ 704 002e 1A70     		strb	r2, [r3]
+ 193:Core/Src/Assignment-NYKKUD006.c ****         stopFlag = 0;
+ 705              		.loc 1 193 9 is_stmt 1 view .LVU171
+ 193:Core/Src/Assignment-NYKKUD006.c ****         stopFlag = 0;
+ 706              		.loc 1 193 17 is_stmt 0 view .LVU172
+ 707 0030 174B     		ldr	r3, .L38+4
+ 708 0032 1A70     		strb	r2, [r3]
+ 194:Core/Src/Assignment-NYKKUD006.c ****         resetFlag = 0;
+ 709              		.loc 1 194 9 is_stmt 1 view .LVU173
+ 194:Core/Src/Assignment-NYKKUD006.c ****         resetFlag = 0;
+ 710              		.loc 1 194 18 is_stmt 0 view .LVU174
+ 711 0034 174B     		ldr	r3, .L38+8
+ 712 0036 0022     		movs	r2, #0
+ 713 0038 1A70     		strb	r2, [r3]
+ 195:Core/Src/Assignment-NYKKUD006.c ****     }
+ 714              		.loc 1 195 9 is_stmt 1 view .LVU175
+ 195:Core/Src/Assignment-NYKKUD006.c ****     }
+ 715              		.loc 1 195 19 is_stmt 0 view .LVU176
+ 716 003a 174B     		ldr	r3, .L38+12
+ 717 003c 1A70     		strb	r2, [r3]
+ 718 003e EEE7     		b	.L32
+ 719              	.L35:
+ 197:Core/Src/Assignment-NYKKUD006.c ****         startFlag = 1;
+ 720              		.loc 1 197 10 is_stmt 1 view .LVU177
+ 197:Core/Src/Assignment-NYKKUD006.c ****         startFlag = 1;
+ 721              		.loc 1 197 21 is_stmt 0 view .LVU178
+ 722 0040 9023     		movs	r3, #144
+ 723 0042 DB05     		lsls	r3, r3, #23
+ 724 0044 1B69     		ldr	r3, [r3, #16]
+ 197:Core/Src/Assignment-NYKKUD006.c ****         startFlag = 1;
+ 725              		.loc 1 197 13 view .LVU179
+ 726 0046 5B07     		lsls	r3, r3, #29
+ 727 0048 0AD4     		bmi	.L36
+ 198:Core/Src/Assignment-NYKKUD006.c ****         lapFlag = 0;
+ 728              		.loc 1 198 9 is_stmt 1 view .LVU180
+ 198:Core/Src/Assignment-NYKKUD006.c ****         lapFlag = 0;
+ 729              		.loc 1 198 19 is_stmt 0 view .LVU181
+ 730 004a 104B     		ldr	r3, .L38
+ 731 004c 0121     		movs	r1, #1
+ 732 004e 1970     		strb	r1, [r3]
+ARM GAS  C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s 			page 29
+
+
+ 199:Core/Src/Assignment-NYKKUD006.c ****         stopFlag = 1;
+ 733              		.loc 1 199 9 is_stmt 1 view .LVU182
+ 199:Core/Src/Assignment-NYKKUD006.c ****         stopFlag = 1;
+ 734              		.loc 1 199 17 is_stmt 0 view .LVU183
+ 735 0050 0F4B     		ldr	r3, .L38+4
+ 736 0052 0022     		movs	r2, #0
+ 737 0054 1A70     		strb	r2, [r3]
+ 200:Core/Src/Assignment-NYKKUD006.c ****         resetFlag = 0;
+ 738              		.loc 1 200 9 is_stmt 1 view .LVU184
+ 200:Core/Src/Assignment-NYKKUD006.c ****         resetFlag = 0;
+ 739              		.loc 1 200 18 is_stmt 0 view .LVU185
+ 740 0056 0F4B     		ldr	r3, .L38+8
+ 741 0058 1970     		strb	r1, [r3]
+ 201:Core/Src/Assignment-NYKKUD006.c ****     }
+ 742              		.loc 1 201 9 is_stmt 1 view .LVU186
+ 201:Core/Src/Assignment-NYKKUD006.c ****     }
+ 743              		.loc 1 201 19 is_stmt 0 view .LVU187
+ 744 005a 0F4B     		ldr	r3, .L38+12
+ 745 005c 1A70     		strb	r2, [r3]
+ 746 005e DEE7     		b	.L32
+ 747              	.L36:
+ 203:Core/Src/Assignment-NYKKUD006.c ****         startFlag = 0;
+ 748              		.loc 1 203 10 is_stmt 1 view .LVU188
+ 203:Core/Src/Assignment-NYKKUD006.c ****         startFlag = 0;
+ 749              		.loc 1 203 21 is_stmt 0 view .LVU189
+ 750 0060 9023     		movs	r3, #144
+ 751 0062 DB05     		lsls	r3, r3, #23
+ 752 0064 1B69     		ldr	r3, [r3, #16]
+ 203:Core/Src/Assignment-NYKKUD006.c ****         startFlag = 0;
+ 753              		.loc 1 203 13 view .LVU190
+ 754 0066 1B07     		lsls	r3, r3, #28
+ 755 0068 D9D4     		bmi	.L32
+ 204:Core/Src/Assignment-NYKKUD006.c ****         lapFlag = 0;
+ 756              		.loc 1 204 9 is_stmt 1 view .LVU191
+ 204:Core/Src/Assignment-NYKKUD006.c ****         lapFlag = 0;
+ 757              		.loc 1 204 19 is_stmt 0 view .LVU192
+ 758 006a 084A     		ldr	r2, .L38
+ 759 006c 0023     		movs	r3, #0
+ 760 006e 1370     		strb	r3, [r2]
+ 205:Core/Src/Assignment-NYKKUD006.c ****         stopFlag = 0;
+ 761              		.loc 1 205 9 is_stmt 1 view .LVU193
+ 205:Core/Src/Assignment-NYKKUD006.c ****         stopFlag = 0;
+ 762              		.loc 1 205 17 is_stmt 0 view .LVU194
+ 763 0070 074A     		ldr	r2, .L38+4
+ 764 0072 1370     		strb	r3, [r2]
+ 206:Core/Src/Assignment-NYKKUD006.c ****         resetFlag = 1;
+ 765              		.loc 1 206 9 is_stmt 1 view .LVU195
+ 206:Core/Src/Assignment-NYKKUD006.c ****         resetFlag = 1;
+ 766              		.loc 1 206 18 is_stmt 0 view .LVU196
+ 767 0074 074A     		ldr	r2, .L38+8
+ 768 0076 1370     		strb	r3, [r2]
+ 207:Core/Src/Assignment-NYKKUD006.c ****         minutes = seconds = hundredths = 0;
+ 769              		.loc 1 207 9 is_stmt 1 view .LVU197
+ 207:Core/Src/Assignment-NYKKUD006.c ****         minutes = seconds = hundredths = 0;
+ 770              		.loc 1 207 19 is_stmt 0 view .LVU198
+ 771 0078 074A     		ldr	r2, .L38+12
+ 772 007a 0121     		movs	r1, #1
+ARM GAS  C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s 			page 30
+
+
+ 773 007c 1170     		strb	r1, [r2]
+ 208:Core/Src/Assignment-NYKKUD006.c ****     }
+ 774              		.loc 1 208 9 is_stmt 1 view .LVU199
+ 208:Core/Src/Assignment-NYKKUD006.c ****     }
+ 775              		.loc 1 208 40 is_stmt 0 view .LVU200
+ 776 007e 074A     		ldr	r2, .L38+16
+ 777 0080 1370     		strb	r3, [r2]
+ 208:Core/Src/Assignment-NYKKUD006.c ****     }
+ 778              		.loc 1 208 27 view .LVU201
+ 779 0082 074A     		ldr	r2, .L38+20
+ 780 0084 1370     		strb	r3, [r2]
+ 208:Core/Src/Assignment-NYKKUD006.c ****     }
+ 781              		.loc 1 208 17 view .LVU202
+ 782 0086 074A     		ldr	r2, .L38+24
+ 783 0088 1370     		strb	r3, [r2]
+ 784              		.loc 1 210 1 view .LVU203
+ 785 008a C8E7     		b	.L32
+ 786              	.L39:
+ 787              		.align	2
+ 788              	.L38:
+ 789 008c 00000000 		.word	startFlag
+ 790 0090 00000000 		.word	lapFlag
+ 791 0094 00000000 		.word	stopFlag
+ 792 0098 00000000 		.word	resetFlag
+ 793 009c 00000000 		.word	hundredths
+ 794 00a0 00000000 		.word	seconds
+ 795 00a4 00000000 		.word	minutes
+ 796              		.cfi_endproc
+ 797              	.LFE49:
+ 799              		.section	.text.main,"ax",%progbits
+ 800              		.align	1
+ 801              		.global	main
+ 802              		.syntax unified
+ 803              		.code	16
+ 804              		.thumb_func
+ 806              	main:
+ 807              	.LFB50:
+ 211:Core/Src/Assignment-NYKKUD006.c **** 
+ 212:Core/Src/Assignment-NYKKUD006.c **** 
+ 213:Core/Src/Assignment-NYKKUD006.c **** 
+ 214:Core/Src/Assignment-NYKKUD006.c **** int main(void) {
+ 808              		.loc 1 214 16 is_stmt 1 view -0
+ 809              		.cfi_startproc
+ 810              		@ Volatile: function does not return.
+ 811              		@ args = 0, pretend = 0, frame = 0
+ 812              		@ frame_needed = 0, uses_anonymous_args = 0
+ 813 0000 10B5     		push	{r4, lr}
+ 814              		.cfi_def_cfa_offset 8
+ 815              		.cfi_offset 4, -8
+ 816              		.cfi_offset 14, -4
+ 215:Core/Src/Assignment-NYKKUD006.c ****     // Initialize GPIO pins:
+ 216:Core/Src/Assignment-NYKKUD006.c ****     initGPIO();
+ 817              		.loc 1 216 5 view .LVU205
+ 818 0002 FFF7FEFF 		bl	initGPIO
+ 819              	.LVL30:
+ 217:Core/Src/Assignment-NYKKUD006.c **** 
+ 218:Core/Src/Assignment-NYKKUD006.c ****     // Initialize the LCD display:
+ARM GAS  C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s 			page 31
+
+
+ 219:Core/Src/Assignment-NYKKUD006.c ****     init_LCD();
+ 820              		.loc 1 219 5 view .LVU206
+ 821 0006 FFF7FEFF 		bl	init_LCD
+ 822              	.LVL31:
+ 220:Core/Src/Assignment-NYKKUD006.c **** 
+ 221:Core/Src/Assignment-NYKKUD006.c ****     // Initialize TIM14 timer:
+ 222:Core/Src/Assignment-NYKKUD006.c ****     initTIM14();
+ 823              		.loc 1 222 5 view .LVU207
+ 824 000a FFF7FEFF 		bl	initTIM14
+ 825              	.LVL32:
+ 826 000e 04E0     		b	.L41
+ 827              	.L42:
+ 223:Core/Src/Assignment-NYKKUD006.c **** 
+ 224:Core/Src/Assignment-NYKKUD006.c ****     // Main infinite loop
+ 225:Core/Src/Assignment-NYKKUD006.c ****     while (1) {
+ 226:Core/Src/Assignment-NYKKUD006.c ****         //check which button is pressed and update flag variables accordingly
+ 227:Core/Src/Assignment-NYKKUD006.c ****         checkPB();
+ 228:Core/Src/Assignment-NYKKUD006.c **** 
+ 229:Core/Src/Assignment-NYKKUD006.c ****         //ppdate the LCD and LED display based on the current stopwatch state
+ 230:Core/Src/Assignment-NYKKUD006.c ****         display();
+ 231:Core/Src/Assignment-NYKKUD006.c **** 
+ 232:Core/Src/Assignment-NYKKUD006.c ****         //start or stop the timer based on the global flags:
+ 233:Core/Src/Assignment-NYKKUD006.c ****         //start the timer if stopwatch is active and not stopped
+ 234:Core/Src/Assignment-NYKKUD006.c ****         //stop the timer otherwise (stopped or reset state)
+ 235:Core/Src/Assignment-NYKKUD006.c ****         if (startFlag && !stopFlag) {
+ 236:Core/Src/Assignment-NYKKUD006.c ****             TIM14->CR1 |= TIM_CR1_CEN; //start
+ 237:Core/Src/Assignment-NYKKUD006.c ****         } else {
+ 238:Core/Src/Assignment-NYKKUD006.c ****             TIM14->CR1 &= ~TIM_CR1_CEN; //stop timer
+ 828              		.loc 1 238 13 view .LVU208
+ 829              		.loc 1 238 18 is_stmt 0 view .LVU209
+ 830 0010 0B4A     		ldr	r2, .L44
+ 831 0012 1368     		ldr	r3, [r2]
+ 832              		.loc 1 238 24 view .LVU210
+ 833 0014 0121     		movs	r1, #1
+ 834 0016 8B43     		bics	r3, r1
+ 835 0018 1360     		str	r3, [r2]
+ 836              	.L41:
+ 225:Core/Src/Assignment-NYKKUD006.c ****         //check which button is pressed and update flag variables accordingly
+ 837              		.loc 1 225 5 is_stmt 1 view .LVU211
+ 227:Core/Src/Assignment-NYKKUD006.c **** 
+ 838              		.loc 1 227 9 view .LVU212
+ 839 001a FFF7FEFF 		bl	checkPB
+ 840              	.LVL33:
+ 230:Core/Src/Assignment-NYKKUD006.c **** 
+ 841              		.loc 1 230 9 view .LVU213
+ 842 001e FFF7FEFF 		bl	display
+ 843              	.LVL34:
+ 235:Core/Src/Assignment-NYKKUD006.c ****             TIM14->CR1 |= TIM_CR1_CEN; //start
+ 844              		.loc 1 235 9 view .LVU214
+ 235:Core/Src/Assignment-NYKKUD006.c ****             TIM14->CR1 |= TIM_CR1_CEN; //start
+ 845              		.loc 1 235 13 is_stmt 0 view .LVU215
+ 846 0022 084B     		ldr	r3, .L44+4
+ 847 0024 1B78     		ldrb	r3, [r3]
+ 235:Core/Src/Assignment-NYKKUD006.c ****             TIM14->CR1 |= TIM_CR1_CEN; //start
+ 848              		.loc 1 235 12 view .LVU216
+ 849 0026 002B     		cmp	r3, #0
+ 850 0028 F2D0     		beq	.L42
+ARM GAS  C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s 			page 32
+
+
+ 235:Core/Src/Assignment-NYKKUD006.c ****             TIM14->CR1 |= TIM_CR1_CEN; //start
+ 851              		.loc 1 235 26 discriminator 1 view .LVU217
+ 852 002a 074B     		ldr	r3, .L44+8
+ 853 002c 1B78     		ldrb	r3, [r3]
+ 235:Core/Src/Assignment-NYKKUD006.c ****             TIM14->CR1 |= TIM_CR1_CEN; //start
+ 854              		.loc 1 235 23 discriminator 1 view .LVU218
+ 855 002e 002B     		cmp	r3, #0
+ 856 0030 EED1     		bne	.L42
+ 236:Core/Src/Assignment-NYKKUD006.c ****         } else {
+ 857              		.loc 1 236 13 is_stmt 1 view .LVU219
+ 236:Core/Src/Assignment-NYKKUD006.c ****         } else {
+ 858              		.loc 1 236 18 is_stmt 0 view .LVU220
+ 859 0032 034A     		ldr	r2, .L44
+ 860 0034 1368     		ldr	r3, [r2]
+ 236:Core/Src/Assignment-NYKKUD006.c ****         } else {
+ 861              		.loc 1 236 24 view .LVU221
+ 862 0036 0121     		movs	r1, #1
+ 863 0038 0B43     		orrs	r3, r1
+ 864 003a 1360     		str	r3, [r2]
+ 865 003c EDE7     		b	.L41
+ 866              	.L45:
+ 867 003e C046     		.align	2
+ 868              	.L44:
+ 869 0040 00200040 		.word	1073750016
+ 870 0044 00000000 		.word	startFlag
+ 871 0048 00000000 		.word	stopFlag
+ 872              		.cfi_endproc
+ 873              	.LFE50:
+ 875              		.global	hundredths
+ 876              		.section	.bss.hundredths,"aw",%nobits
+ 879              	hundredths:
+ 880 0000 00       		.space	1
+ 881              		.global	seconds
+ 882              		.section	.bss.seconds,"aw",%nobits
+ 885              	seconds:
+ 886 0000 00       		.space	1
+ 887              		.global	minutes
+ 888              		.section	.bss.minutes,"aw",%nobits
+ 891              	minutes:
+ 892 0000 00       		.space	1
+ 893              		.global	resetFlag
+ 894              		.section	.data.resetFlag,"aw"
+ 897              	resetFlag:
+ 898 0000 01       		.byte	1
+ 899              		.global	stopFlag
+ 900              		.section	.bss.stopFlag,"aw",%nobits
+ 903              	stopFlag:
+ 904 0000 00       		.space	1
+ 905              		.global	lapFlag
+ 906              		.section	.bss.lapFlag,"aw",%nobits
+ 909              	lapFlag:
+ 910 0000 00       		.space	1
+ 911              		.global	startFlag
+ 912              		.section	.bss.startFlag,"aw",%nobits
+ 915              	startFlag:
+ 916 0000 00       		.space	1
+ 917              		.text
+ARM GAS  C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s 			page 33
+
+
+ 918              	.Letext0:
+ 919              		.file 3 "Drivers/CMSIS/Device/ST/STM32F0xx/Include/stm32f051x8.h"
+ 920              		.file 4 "C:/Users/Kamva/AppData/Roaming/Code/User/globalStorage/bmd.stm32-for-vscode/@xpack-dev-to
+ 921              		.file 5 "C:/Users/Kamva/AppData/Roaming/Code/User/globalStorage/bmd.stm32-for-vscode/@xpack-dev-to
+ 922              		.file 6 "Core/Inc/lcd_stm32f0.h"
+ARM GAS  C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s 			page 34
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 Assignment-NYKKUD006.c
+C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s:19     .text.initTIM14:00000000 $t
+C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s:25     .text.initTIM14:00000000 initTIM14
+C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s:86     .text.initTIM14:0000002c $d
+C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s:94     .text.initGPIO:00000000 $t
+C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s:100    .text.initGPIO:00000000 initGPIO
+C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s:145    .text.initGPIO:0000002c $d
+C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s:151    .text.TIM14_IRQHandler:00000000 $t
+C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s:157    .text.TIM14_IRQHandler:00000000 TIM14_IRQHandler
+C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s:244    .text.TIM14_IRQHandler:00000060 $d
+C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s:915    .bss.startFlag:00000000 startFlag
+C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s:903    .bss.stopFlag:00000000 stopFlag
+C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s:879    .bss.hundredths:00000000 hundredths
+C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s:885    .bss.seconds:00000000 seconds
+C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s:891    .bss.minutes:00000000 minutes
+C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s:254    .text.getState:00000000 $t
+C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s:260    .text.getState:00000000 getState
+C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s:342    .text.getState:00000054 $d
+C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s:897    .data.resetFlag:00000000 resetFlag
+C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s:909    .bss.lapFlag:00000000 lapFlag
+C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s:350    .text.convert2BCDASCII:00000000 $t
+C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s:356    .text.convert2BCDASCII:00000000 convert2BCDASCII
+C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s:456    .rodata.display.str1.4:00000000 $d
+C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s:472    .text.display:00000000 $t
+C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s:478    .text.display:00000000 display
+C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s:635    .text.display:000000d4 $d
+C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s:648    .text.checkPB:00000000 $t
+C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s:654    .text.checkPB:00000000 checkPB
+C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s:789    .text.checkPB:0000008c $d
+C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s:800    .text.main:00000000 $t
+C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s:806    .text.main:00000000 main
+C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s:869    .text.main:00000040 $d
+C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s:880    .bss.hundredths:00000000 $d
+C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s:886    .bss.seconds:00000000 $d
+C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s:892    .bss.minutes:00000000 $d
+C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s:904    .bss.stopFlag:00000000 $d
+C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s:910    .bss.lapFlag:00000000 $d
+C:\Users\Kamva\AppData\Local\Temp\cczyKayy.s:916    .bss.startFlag:00000000 $d
+
+UNDEFINED SYMBOLS
+__aeabi_uidiv
+__aeabi_uidivmod
+lcd_putstring
+lcd_command
+init_LCD

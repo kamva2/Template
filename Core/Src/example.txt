@@ -1,0 +1,35 @@
+#include "stm32f0xx.h" // or the appropriate header for your STM32 series
+
+void init_GPIO(void) {
+    // 1. Enable clocks for GPIOA and GPIOB
+    RCC->AHBENR |= RCC_AHBENR_GPIOAEN | RCC_AHBENR_GPIOBEN;
+
+    // 2. Configure PA0 as input (MODER bits = 00)
+    GPIOA->MODER &= ~GPIO_MODER_MODER0;
+
+    // 3. Enable pull-up resistor on PA0 (PUPDR bits = 01)
+    GPIOA->PUPDR &= ~GPIO_PUPDR_PUPDR0;
+    GPIOA->PUPDR |= GPIO_PUPDR_PUPDR0_0;
+
+    // 4. Configure PB1 as output (MODER bits = 01)
+    GPIOB->MODER &= ~GPIO_MODER_MODER1;         // Clear bits first
+    GPIOB->MODER |= GPIO_MODER_MODER1_0;        // Set PB1 to output mode
+}
+
+void main_loop(void) {
+    while (1) {
+        // Check if PA0 is LOW (button pressed)
+        if ((GPIOA->IDR & GPIO_IDR_0) == 0) {
+            // Set PB1 HIGH (turn ON LED)
+            GPIOB->BSRR = GPIO_BSRR_BS_1;
+        } else {
+            // Set PB1 LOW (turn OFF LED)
+            GPIOB->BRR = GPIO_BRR_BR_1;
+        }
+    }
+}
+
+int main(void) {
+    init_GPIO();
+    main_loop();
+}

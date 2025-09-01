@@ -1,0 +1,46 @@
+// ********************************************************************
+// * EEE2046F - Requirement 1: Power-up LED pattern + LCD display     *
+// ********************************************************************
+
+#include "stm32f0xx.h"
+#include <lcd_stm32f0.c> 
+
+// === FUNCTION DECLARATIONS ===
+void init_GPIO(void);
+void display_student_number(void);
+void delay_ms(uint32_t);
+
+// === MAIN FUNCTION ===
+int main(void) {
+
+    init_GPIO();    
+
+    init_LCD();
+    
+    display_student_number();
+    
+    GPIOB->ODR = (GPIOB->ODR & 0xFF00) | 0xC3;  // Only affect PB0–PB7
+
+    
+}
+
+
+
+// Initialize GPIO for LEDs
+void init_GPIO(void) {
+    // Enable clock for GPIOB
+    RCC->AHBENR |= RCC_AHBENR_GPIOBEN;
+    
+    // Configure PB0–PB7 as output (MODER bits = 01 for each)
+    GPIOB->MODER &= ~(0xFFFF);    // Clear bits for PB0–PB7
+    GPIOB->MODER |=  (0x5555);    // Set as output (01 per pin)
+}
+
+void display_student_number(void) {
+    lcd_command(CLEAR);
+    lcd_putstring("PSWKAM001");
+}
+
+void delay_ms(uint32_t ms) {
+    for (volatile uint32_t i = 0; i < ms * 800; i++);
+}

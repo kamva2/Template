@@ -1,0 +1,243 @@
+#include "stm32f0xx.h"       
+#include "lcd_stm32f0.h"     
+#include <stdint.h> 
+ #include <stdio.h>
+
+//(a)Ticks = 0.01 × 8,000,000 = 80,000 ticks
+//Prescaler = ceil(80000/65535) = 2
+//PSC = prescaler - 1 = 1
+//ARR = 80 000/2 = 40000
+
+//TIM14->PSC = 1;       
+//TIM14->ARR = 40000; 
+
+//global flag variables
+
+// Declared volatile because they are modified outside main(), e.g. by interrupts
+volatile uint8_t startFlag = 0;
+volatile uint8_t lapFlag = 0;
+volatile uint8_t stopFlag = 0;
+volatile uint8_t resetFlag = 1;
+
+//global stopwatch variables
+// Declared volatile because they are modified outside main(), e.g. by interrupts
+volatile uint8_t minutes = 0;
+volatile uint8_t seconds = 0;
+volatile uint8_t hundredths = 0;
+
+//stopwatch cases:
+#define STATE_RESET  0
+#define STATE_START  1
+#define STATE_LAP    2
+#define STATE_STOP   3
+
+
+//(b)
+void initTIM14(void) {
+    RCC->APB1ENR |= RCC_APB1ENR_TIM14EN;   // enable TIM14
+    TIM14->PSC = 1;                        // prescaler = 2
+    TIM14->ARR = 40000h;                   // ARR = 40,000 for 0.01s at 4 MHz
+    TIM14->DIER |= TIM_DIER_UIE;          // enable update interrupt
+    TIM14->CR1 &= ~TIM_CR1_CEN;           // timer initially OFF
+    NVIC_EnableIRQ(TIM14_IRQn);           // enable NVIC interrupt
+}
+
+void initGPIO(void) {
+    RCC->AHBENR |= RCC_AHBENR_GPIOAEN | RCC_AHBENR_GPIOBEN;
+
+    // PA0–PA3: input (buttons)
+    GPIOA->MODER &= ~(GPIO_MODER_MODER0 | GPIO_MODER_MODER1 | GPIO_MODER_MODER2 | GPIO_MODER_MODER3);
+    GPIOA->PUPDR |= (GPIO_PUPDR_PUPDR0_0 | GPIO_PUPDR_PUPDR1_0 |GPIO_PUPDR_PUPDR2_0 | GPIO_PUPDR_PUPDR3_0);
+
+    // PB0–PB3: output (LEDs)
+    GPIOB->MODER |= (GPIO_MODER_MODER0_0 | GPIO_MODER_MODER1_0 | GPIO_MODER_MODER2_0 | GPIO_MODER_MODER3_0);
+}
+
+//(e)
+void TIM14_IRQHandler(void) {
+    if (TIM14->SR & TIM_SR_UIF) {
+        TIM14->SR &= ~TIM_SR_UIF; // Clear update flag
+
+        if (startFlag && !stopFlag) {
+            hundredths++;//keep countin in hundreds
+            if (hundredths >= 100) {
+                hundredths = 0;
+                seconds++;// after 100 interrupts every 0.01s, 1 second has passed
+                if (seconds >= 60) {
+                    seconds = 0;
+                    minutes++;//after 60 seconds, a minute has passed
+                }
+            }
+        }
+    }
+}
+
+
+
+//(f)
+uint8_t getState(void) {
+    if (resetFlag) return STATE_RESET;
+    if (startFlag && !lapFlag && !stopFlag) return STATE_START;
+    if (startFlag && lapFlag) return STATE_LAP;
+    if (startFlag && stopFlag) return STATE_STOP;
+    return STATE_RESET; // fallback statement
+}
+
+/*
+void display(void) {
+    char output[16];
+
+    switch (getState()) {
+        case STATE_RESET:
+            lcd_putstring("Stopwatch");
+            lcd_command(LINE_TWO);
+            lcd_putstring("Press SW0...");
+            GPIOB->ODR = (1 << 3); // D3 = RESET
+            break;
+
+        case STATE_START:
+            sprintf(output, "%02d:%02d.%02d", minutes, seconds, hundredths);
+            lcd_putstring("Time");
+            lcd_command(LINE_TWO);
+            lcd_putstring(output);
+            GPIOB->ODR = (1 << 0); // D0 = START
+            break;
+
+        case STATE_LAP:
+            sprintf(output, "%02d:%02d.%02d", minutes, seconds, hundredths);
+            lcd_putstring("Lap");
+            lcd_command(LINE_TWO);
+            lcd_putstring(output);
+            GPIOB->ODR = (1 << 1); // D1 = LAP
+            break;
+
+        case STATE_STOP:
+            sprintf(output, "%02d:%02d.%02d", minutes, seconds, hundredths);
+            lcd_putstring("Stopped");
+            lcd_command(LINE_TWO);
+            lcd_putstring(output);
+            GPIOB->ODR = (1 << 2); // D2 = STOP
+            break;
+    }
+}
+*/
+
+void convert2BCDASCII(const uint8_t min, const uint8_t sec, const uint8_t hund, char* resultPtr) {
+    // Convert minutes to ASCII
+    resultPtr[0] = (min / 10) + '0';    // tens
+    resultPtr[1] = (min % 10) + '0';    // ones
+
+    resultPtr[2] = ':';                // separator
+
+    // Convert seconds to ASCII
+    resultPtr[3] = (sec / 10) + '0';  
+    resultPtr[4] = (sec % 10) + '0';    
+
+    resultPtr[5] = '.';              
+
+    // Convert hundredths to ASCII
+    resultPtr[6] = (hund / 10) + '0';  
+    resultPtr[7] = (hund % 10) + '0';   
+
+    resultPtr[8] = '\0';              
+}
+
+void display(void) {
+    char output[9]; 
+
+    switch (getState()) {
+        case STATE_RESET:
+            lcd_putstring("Stopwatch");
+            lcd_command(LINE_TWO);
+            lcd_putstring("Press SW0...");
+            GPIOB->ODR = (1 << 3); // D3 = RESET
+            break;
+
+        case STATE_START:
+            convert2BCDASCII(minutes, seconds, hundredths, output);
+            lcd_putstring("Time");
+            lcd_command(LINE_TWO);
+            lcd_putstring(output);
+            GPIOB->ODR = (1 << 0); // D0 = START
+            break;
+
+        case STATE_LAP:
+            convert2BCDASCII(minutes, seconds, hundredths, output);
+            lcd_putstring("Lap");
+            lcd_command(LINE_TWO);
+            lcd_putstring(output);
+            GPIOB->ODR = (1 << 1); // D1 = LAP
+            break;
+
+        case STATE_STOP:
+            convert2BCDASCII(minutes, seconds, hundredths, output);
+            lcd_putstring("Stopped");
+            lcd_command(LINE_TWO);
+            lcd_putstring(output);
+            GPIOB->ODR = (1 << 2); // D2 = STOP
+            break;
+    }
+}
+
+
+//(g)
+void checkPB(void) {
+    if (!(GPIOA->IDR & GPIO_IDR_0)) {  // SW0 = START
+        startFlag = 1;
+        lapFlag = 0;
+        stopFlag = 0;
+        resetFlag = 0;
+    }
+    else if (!(GPIOA->IDR & GPIO_IDR_1)) {  // SW1 = LAP
+        startFlag = 1;
+        lapFlag = 1;
+        stopFlag = 0;
+        resetFlag = 0;
+    }
+    else if (!(GPIOA->IDR & GPIO_IDR_2)) {  // SW2 = STOP
+        startFlag = 1;
+        lapFlag = 0;
+        stopFlag = 1;
+        resetFlag = 0;
+    }
+    else if (!(GPIOA->IDR & GPIO_IDR_3)) {  // SW3 = RESET
+        startFlag = 0;
+        lapFlag = 0;
+        stopFlag = 0;
+        resetFlag = 1;
+        minutes = seconds = hundredths = 0;
+    }
+}
+
+
+
+int main(void) {
+    // Initialize GPIO pins:
+    initGPIO();
+
+    // Initialize the LCD display:
+    init_LCD();
+
+    // Initialize TIM14 timer:
+    initTIM14();
+
+    // Main infinite loop
+    while (1) {
+        //check which button is pressed and update flag variables accordingly
+        checkPB();
+
+        //ppdate the LCD and LED display based on the current stopwatch state
+        display();
+
+        //start or stop the timer based on the global flags:
+        //start the timer if stopwatch is active and not stopped
+        //stop the timer otherwise (stopped or reset state)
+        if (startFlag && !stopFlag) {
+            TIM14->CR1 |= TIM_CR1_CEN; //start
+        } else {
+            TIM14->CR1 &= ~TIM_CR1_CEN; //stop timer
+        }
+    }
+
+    return 0;
+}
